@@ -130,17 +130,42 @@ export default function App() {
   const topMovie = highlights.topMovies[0];
   const avgDeltaStr = summary.avgDelta >= 0 ? `+${summary.avgDelta.toFixed(2)}` : summary.avgDelta.toFixed(2);
 
+  const pageThemeClass =
+    activeTab === 'anime'
+      ? 'app-theme-anime'
+      : activeTab === 'tamil'
+      ? 'app-theme-tamil'
+      : 'app-theme-default';
+
+  const headerBgStyle =
+    activeTab === 'anime'
+      ? { backgroundColor: 'rgba(18, 16, 26, 0.85)', borderColor: 'rgba(244, 114, 182, 0.18)' }
+      : activeTab === 'tamil'
+      ? { backgroundColor: 'rgba(15, 17, 26, 0.86)', borderColor: 'rgba(245, 158, 11, 0.2)' }
+      : undefined;
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className={`min-h-screen flex flex-col app-shell ${pageThemeClass}`}>
       {/* Sticky sleek navigation header */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-obsidian-950/75 backdrop-blur-xl">
+      <header
+        className="sticky top-0 z-40 border-b border-white/[0.08] bg-obsidian-950/75 backdrop-blur-xl transition-colors duration-300"
+        style={headerBgStyle}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => setActiveTab('overview')}
             className="flex items-center gap-2.5 text-left shrink-0"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-vo flex items-center justify-center shadow-glowViolet">
+            <div
+              className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+                activeTab === 'anime'
+                  ? 'bg-gradient-anime'
+                  : activeTab === 'tamil'
+                  ? 'bg-gradient-tamil'
+                  : 'bg-gradient-vo shadow-glowViolet'
+              }`}
+            >
               <Play className="w-4 h-4 text-white fill-white ml-0.5" />
             </div>
             <div className="hidden sm:block">
@@ -154,6 +179,12 @@ export default function App() {
           <nav className="flex items-center gap-1 overflow-x-auto no-scrollbar p-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
             {TABS.map(({ id, label, icon: TabIcon }) => {
               const active = activeTab === id;
+              const activeStyle =
+                id === 'anime'
+                  ? 'bg-gradient-anime text-[#12101A]'
+                  : id === 'tamil'
+                  ? 'bg-gradient-tamil text-white'
+                  : 'bg-gradient-vo text-white shadow-glowViolet';
               return (
                 <button
                   key={id}
@@ -163,9 +194,7 @@ export default function App() {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                   className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
-                    active
-                      ? 'bg-gradient-vo text-white shadow-glowViolet'
-                      : 'text-zinc-400 hover:text-white'
+                    active ? activeStyle : 'text-zinc-400 hover:text-white'
                   }`}
                 >
                   <TabIcon className="w-3.5 h-3.5" />
@@ -200,6 +229,9 @@ export default function App() {
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
+        {/* Main Hero & KPIs (shown on main views; Anime and Tamil tabs render their own themed heroes) */}
+        {activeTab !== 'anime' && activeTab !== 'tamil' && (
+          <>
         {/* Hero section */}
         <section className="relative overflow-hidden rounded-3xl border border-white/10 p-6 sm:p-10 bg-obsidian-900/70 backdrop-blur-xl">
           <div className="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-cinemaViolet-600/25 blur-3xl" />
@@ -336,6 +368,8 @@ export default function App() {
             accent="orange"
           />
         </section>
+          </>
+        )}
 
         {/* Tab content */}
         {activeTab === 'overview' && (

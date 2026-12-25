@@ -244,7 +244,9 @@ function saveTmdbCache(cache) {
   fs.writeFileSync(TMDB_CACHE_PATH, JSON.stringify(cache, null, 2));
 }
 
-async function tmdbFetch(endpoint) {
+const inFlightTmdb = new Map();
+
+async function tmdbFetch(endpoint, attempt = 1) {
   const isV4Token = TMDB_API_KEY.startsWith('eyJ');
   const sep = endpoint.includes('?') ? '&' : '?';
   const url = isV4Token
@@ -254,10 +256,57 @@ async function tmdbFetch(endpoint) {
     ? { Authorization: `Bearer ${TMDB_API_KEY}`, Accept: 'application/json' }
     : { Accept: 'application/json' };
   const res = await fetch(url, { headers });
+  if (res.status === 429 && attempt <= 4) {
+    const retryAfter = Number(res.headers.get('retry-after') || 2);
+    await sleep(Math.max(1000, retryAfter * 1000));
+    return tmdbFetch(endpoint, attempt + 1);
+  }
   if (!res.ok) {
     throw new Error(`TMDB ${res.status} on ${endpoint}`);
   }
   return res.json();
+}
+
+async function fetchTmdbShowCached(showTmdbId, cache) {
+  const showKey = `show_id:${showTmdbId}`;
+  const cached = cache[showKey];
+  if (cached && 'originalLanguage' in cached) return cached;
+  if (inFlightTmdb.has(showKey)) return inFlightTmdb.get(showKey);
+  const promise = (async () => {
+    const show = await tmdbFetch(`/tv/${showTmdbId}`);
+    const showArt = {
+      posterUrl: tmdbImage(show.poster_path, 'w500'),
+      backdropUrl: tmdbImage(show.backdrop_path, 'w1280'),
+      originalLanguage: show.original_language || null,
+      originCountry: Array.isArray(show.origin_country) ? show.origin_country : [],
+      tmdbGenreIds: Array.isArray(show.genres) ? show.genres.map((g) => g.id) : [],
+    };
+    cache[showKey] = showArt;
+    return showArt;
+  })().finally(() => inFlightTmdb.delete(showKey));
+  inFlightTmdb.set(showKey, promise);
+  return promise;
+}
+
+async function fetchTmdbMovieCached(movieTmdbId, cache) {
+  const movieKey = `movie_id:${movieTmdbId}`;
+  const cached = cache[movieKey];
+  if (cached && 'originalLanguage' in cached) return cached;
+  if (inFlightTmdb.has(movieKey)) return inFlightTmdb.get(movieKey);
+  const promise = (async () => {
+    const movie = await tmdbFetch(`/movie/${movieTmdbId}`);
+    const movieArt = {
+      posterUrl: tmdbImage(movie.poster_path, 'w500'),
+      backdropUrl: tmdbImage(movie.backdrop_path, 'w1280'),
+      originalLanguage: movie.original_language || null,
+      originCountry: Array.isArray(movie.origin_country) ? movie.origin_country : [],
+      tmdbGenreIds: Array.isArray(movie.genres) ? movie.genres.map((g) => g.id) : [],
+    };
+    cache[movieKey] = movieArt;
+    return movieArt;
+  })().finally(() => inFlightTmdb.delete(movieKey));
+  inFlightTmdb.set(movieKey, promise);
+  return promise;
 }
 
 function tmdbImage(filePath, size = 'w500') {
@@ -279,21 +328,9 @@ async function fetchTmdbArtworkForItem(item, cache) {
   let tmdbGenreIds = [];
 
   try {
-    // 0. Fast path for episodes when Trakt already provided the parent show's TMDB ID
+    // 0. Fast path when Trakt already provided the TMDB ID (deduplicated per show/movie!)
     if (item.type === 'episode' && item.tmdbId) {
-      const showKey = `show_id:${item.tmdbId}`;
-      let showArt = cache[showKey];
-      if (!showArt || !('originalLanguage' in showArt)) {
-        const show = await tmdbFetch(`/tv/${item.tmdbId}`);
-        showArt = {
-          posterUrl: tmdbImage(show.poster_path, 'w500'),
-          backdropUrl: tmdbImage(show.backdrop_path, 'w1280'),
-          originalLanguage: show.original_language || null,
-          originCountry: Array.isArray(show.origin_country) ? show.origin_country : [],
-          tmdbGenreIds: Array.isArray(show.genres) ? show.genres.map((g) => g.id) : [],
-        };
-        cache[showKey] = showArt;
-      }
+      const showArt = await fetchTmdbShowCached(item.tmdbId, cache);
       if (showArt.posterUrl && showArt.originalLanguage) {
         const art = {
           posterUrl: showArt.posterUrl,
@@ -303,6 +340,21 @@ async function fetchTmdbArtworkForItem(item, cache) {
           originalLanguage: showArt.originalLanguage,
           originCountry: showArt.originCountry || [],
           tmdbGenreIds: showArt.tmdbGenreIds || [],
+        };
+        cache[cacheKey] = art;
+        return art;
+      }
+    } else if ((item.type === 'movie' || item.type === 'tv_movie') && item.tmdbId) {
+      const movieArt = await fetchTmdbMovieCached(item.tmdbId, cache);
+      if (movieArt.posterUrl && movieArt.originalLanguage) {
+        const art = {
+          posterUrl: movieArt.posterUrl,
+          backdropUrl: movieArt.backdropUrl,
+          stillUrl: null,
+          tmdbId: item.tmdbId,
+          originalLanguage: movieArt.originalLanguage,
+          originCountry: movieArt.originCountry || [],
+          tmdbGenreIds: movieArt.tmdbGenreIds || [],
         };
         cache[cacheKey] = art;
         return art;
@@ -333,19 +385,7 @@ async function fetchTmdbArtworkForItem(item, cache) {
       } else if (epHit) {
         stillUrl = tmdbImage(epHit.still_path, 'w780');
         if (epHit.show_id) {
-          const showKey = `show_id:${epHit.show_id}`;
-          let showArt = cache[showKey];
-          if (!showArt || !('originalLanguage' in showArt)) {
-            const show = await tmdbFetch(`/tv/${epHit.show_id}`);
-            showArt = {
-              posterUrl: tmdbImage(show.poster_path, 'w500'),
-              backdropUrl: tmdbImage(show.backdrop_path, 'w1280'),
-              originalLanguage: show.original_language || null,
-              originCountry: Array.isArray(show.origin_country) ? show.origin_country : [],
-              tmdbGenreIds: Array.isArray(show.genres) ? show.genres.map((g) => g.id) : [],
-            };
-            cache[showKey] = showArt;
-          }
+          const showArt = await fetchTmdbShowCached(epHit.show_id, cache);
           posterUrl = showArt.posterUrl;
           backdropUrl = showArt.backdropUrl;
           originalLanguage = showArt.originalLanguage || null;
@@ -512,6 +552,108 @@ async function fetchTraktHistory(year) {
     await sleep(100);
   }
 
+  const fromHistoryCount = allEntries.length;
+
+  // Cross-check /watched/movies and /watched/shows in case /history was truncated or missed any plays
+  const historyMovieIds = new Set();
+  const historyEpKeys = new Set();
+  for (const ev of allEntries) {
+    if (ev.type === 'movie' && ev.movie) {
+      if (ev.movie.ids?.trakt) historyMovieIds.add(`t:${ev.movie.ids.trakt}`);
+      if (ev.movie.ids?.imdb) historyMovieIds.add(`i:${ev.movie.ids.imdb}`);
+    } else if (ev.type === 'episode' && ev.show && ev.episode) {
+      const shId = ev.show.ids?.trakt || ev.show.title;
+      historyEpKeys.add(`${shId}:S${ev.episode.season}E${ev.episode.number}`);
+    }
+  }
+
+  async function fetchPaginatedWatched(kind) {
+    const out = [];
+    const seen = new Set();
+    let p = 1;
+    while (p <= 40) {
+      const url = `https://api.trakt.tv/users/${encodeURIComponent(TRAKT_USERNAME)}/watched/${kind}?extended=full&page=${p}&limit=100`;
+      const { data: batch, headers } = await traktGetJson(url);
+      if (!Array.isArray(batch) || batch.length === 0) break;
+      let added = 0;
+      for (const row of batch) {
+        const key = kind === 'movies' ? row.movie?.ids?.trakt : row.show?.ids?.trakt;
+        if (key && seen.has(key)) continue;
+        if (key) seen.add(key);
+        out.push(row);
+        added++;
+      }
+      const pCount = Number(headers.get('x-pagination-page-count') || 0);
+      if (added === 0) break;
+      if (pCount && p >= pCount) break;
+      if (!pCount) break; // Non-paginated endpoint returns all rows on page 1
+      p++;
+      await sleep(100);
+    }
+    return out;
+  }
+
+  let addedFromWatchedMovies = 0;
+  let addedFromWatchedShows = 0;
+  try {
+    const watchedMovies = await fetchPaginatedWatched('movies');
+    for (const row of watchedMovies) {
+      const wAt = row.last_watched_at || '';
+      if (!wAt.startsWith(`${year}-`) || !row.movie) continue;
+      const m = row.movie;
+      if (
+        (m.ids?.trakt && historyMovieIds.has(`t:${m.ids.trakt}`)) ||
+        (m.ids?.imdb && historyMovieIds.has(`i:${m.ids.imdb}`))
+      ) {
+        continue;
+      }
+      allEntries.push({ type: 'movie', watched_at: wAt, movie: m, fromWatchedFallback: true });
+      addedFromWatchedMovies++;
+    }
+  } catch (err) {
+    console.warn(`  [Trakt] Could not fetch /watched/movies: ${err.message}`);
+  }
+
+  try {
+    const watchedShows = await fetchPaginatedWatched('shows');
+    for (const row of watchedShows) {
+      if (!row.show || !Array.isArray(row.seasons)) continue;
+      const sh = row.show;
+      const shId = sh.ids?.trakt || sh.title;
+      for (const season of row.seasons) {
+        for (const ep of season.episodes || []) {
+          const wAt = ep.last_watched_at || '';
+          if (!wAt.startsWith(`${year}-`)) continue;
+          const epKey = `${shId}:S${season.number}E${ep.number}`;
+          if (historyEpKeys.has(epKey)) continue;
+          historyEpKeys.add(epKey);
+          const code = `S${String(season.number).padStart(2, '0')}E${String(ep.number).padStart(2, '0')}`;
+          allEntries.push({
+            type: 'episode',
+            watched_at: wAt,
+            show: sh,
+            episode: {
+              season: season.number,
+              number: ep.number,
+              title: code,
+              runtime: sh.runtime || 0,
+              ids: { trakt: `${shId}:${code}` },
+            },
+            fromWatchedFallback: true,
+          });
+          addedFromWatchedShows++;
+        }
+      }
+    }
+    if (addedFromWatchedMovies || addedFromWatchedShows) {
+      console.log(
+        `  [Trakt] Added from /watched fallback: ${addedFromWatchedMovies} movies, ${addedFromWatchedShows} episodes`
+      );
+    }
+  } catch (err) {
+    console.warn(`  [Trakt] Could not fetch /watched/shows: ${err.message}`);
+  }
+
   // Also grab Trakt's official stats summary for verification/debugging
   let stats = null;
   try {
@@ -531,6 +673,9 @@ async function fetchTraktHistory(year) {
     debug: {
       pagesFetched: page,
       paginationHeaders: firstPageSampleHeaders,
+      fromHistoryCount,
+      addedFromWatchedMovies,
+      addedFromWatchedShows,
       totalReceived: allEntries.length,
       accountAllTimeStats: stats,
     },
@@ -688,6 +833,8 @@ async function main() {
             const existing = itemsByKey.get(key);
             existing.traktWatchedCount++;
             existing.tmdbId = existing.tmdbId || tmdbId;
+            if (!existing.originalLanguage && m.language) existing.originalLanguage = m.language;
+            if (!existing.originCountry?.length && m.country) existing.originCountry = [m.country.toUpperCase()];
             if (!existing.source.includes('trakt')) existing.source.push('trakt');
             if (!existing.lastWatchedAt || watchedAt > existing.lastWatchedAt) {
               existing.lastWatchedAt = watchedAt;

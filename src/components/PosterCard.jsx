@@ -14,7 +14,13 @@ export default function PosterCard({ item, rank, onClick, compact = false, accen
   const delta = item.delta;
 
   const hoverRing =
-    accent === 'orange'
+    accent === 'sakura'
+      ? 'hover:border-[#F472B6]/60'
+      : accent === 'marigold'
+      ? 'hover:border-[#F59E0B]/60'
+      : accent === 'crimson'
+      ? 'hover:border-[#B91C1C]/70'
+      : accent === 'orange'
       ? 'hover:border-cinemaOrange-400/60 hover:shadow-glowOrange'
       : accent === 'violet'
       ? 'hover:border-cinemaViolet-400/60 hover:shadow-glowViolet'
@@ -89,11 +95,21 @@ export default function PosterCard({ item, rank, onClick, compact = false, accen
           </div>
         )}
 
-        {/* Your Rating glowing badge */}
-        {item.yourRating != null && item.yourRating > 0 && (
+        {/* Your Rating glowing badge (or Episode Code / Watched badge for Trakt-only unrated entries) */}
+        {item.yourRating != null && item.yourRating > 0 ? (
           <div
             className={`absolute top-2.5 right-2.5 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-extrabold backdrop-blur-md border ${
-              item.yourRating === 10
+              accent === 'sakura'
+                ? item.yourRating >= 9
+                  ? 'bg-gradient-anime text-[#12101A] border-[#F472B6]/70'
+                  : 'bg-[#12101A]/85 text-[#F8FAFC] border-[#A78BFA]/55'
+                : accent === 'marigold' || accent === 'crimson'
+                ? item.yourRating >= 8
+                  ? 'bg-[#F59E0B] text-[#0F111A] border-[#FCD34D]/70'
+                  : item.yourRating <= 5
+                  ? 'bg-[#B91C1C]/90 text-[#F8FAFC] border-[#F87171]/50'
+                  : 'bg-[#0F111A]/85 text-[#F8FAFC] border-[#F59E0B]/50'
+                : item.yourRating === 10
                 ? 'bg-gradient-vo text-white border-orange-300/60 shadow-glowOrange'
                 : item.yourRating >= 9
                 ? 'bg-cinemaOrange-500/90 text-obsidian-950 border-orange-200/60'
@@ -105,6 +121,10 @@ export default function PosterCard({ item, rank, onClick, compact = false, accen
             {item.yourRating === 10 && <Sparkles className="w-3 h-3" />}
             <span>{item.yourRating}</span>
             <span className="text-[10px] opacity-75">/10</span>
+          </div>
+        ) : (
+          <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider backdrop-blur-md bg-black/70 text-zinc-200 border border-white/15">
+            {item.episodeCode || 'Watched'}
           </div>
         )}
 
@@ -139,16 +159,30 @@ export default function PosterCard({ item, rank, onClick, compact = false, accen
         {showDeltaFooter && item.imdbRating != null && (
           <div className="mt-2 pt-2 border-t border-white/[0.08] flex items-center justify-between gap-1 text-[11px] tabular-nums">
             <span className="text-zinc-400">
-              You <strong className="text-white">{item.yourRating}</strong> · IMDb{' '}
+              {item.yourRating ? (
+                <>
+                  You <strong className="text-white">{item.yourRating}</strong> · IMDb{' '}
+                </>
+              ) : (
+                <>IMDb </>
+              )}
               <strong className="text-amber-300">{item.imdbRating.toFixed(1)}</strong>
             </span>
             {delta != null && (
               <span
                 className={`font-extrabold ${
                   delta > 0
-                    ? 'text-cinemaViolet-300'
+                    ? accent === 'sakura'
+                      ? 'text-[#F472B6]'
+                      : accent === 'marigold' || accent === 'crimson'
+                      ? 'text-[#F59E0B]'
+                      : 'text-cinemaViolet-300'
                     : delta < 0
-                    ? 'text-cinemaOrange-300'
+                    ? accent === 'sakura'
+                      ? 'text-[#A78BFA]'
+                      : accent === 'marigold' || accent === 'crimson'
+                      ? 'text-[#F87171]'
+                      : 'text-cinemaOrange-300'
                     : 'text-zinc-400'
                 }`}
               >
