@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #07060e;
+    color: #f4f4f8;
+  }
+
+  body {
+    background-color: #07060e;
+    background-image:
+      radial-gradient(ellipse 80% 55% at 12% 0%, rgba(139, 92, 246, 0.22), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 92% 14%, rgba(249, 115, 22, 0.16), transparent 58%),
+      radial-gradient(ellipse 65% 50% at 50% 95%, rgba(109, 40, 217, 0.14), transparent 65%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0c0a18;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(139, 92, 246, 0.35);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(249, 115, 22, 0.55);
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .glass-card-hover {
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  .glass-card-hover:hover {
+    transform: translateY(-2px);
+    border-color: rgba(168, 85, 247, 0.42);
+    box-shadow: 0 14px 34px -14px rgba(139, 92, 246, 0.35), 0 8px 24px -16px rgba(249, 115, 22, 0.3);
+  }
+
+  .text-gradient-vo {
+    background: linear-gradient(95deg, #c084fc 0%, #a855f7 38%, #fb923c 78%, #f97316 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .bg-gradient-vo {
+    background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 45%, #f97316 100%);
+  }
+
+  .border-glow-vo {
+    position: relative;
+  }
+}
+
+/* Recharts tooltip polish */
+.recharts-default-tooltip {
+  outline: none !important;
+}
