@@ -255,7 +255,23 @@ async function resolveTmdbPoster(query, mediaType, searchYear, imdbId) {
 
 function toHttps(url) {
   if (!url || typeof url !== 'string') return url;
-  return url.replace(/^http:\/\//i, 'https://');
+  return url
+    .replace(/^http:\/\/images-eds\.xboxlive\.com/i, 'https://images-eds-ssl.xboxlive.com')
+    .replace(/^https:\/\/images-eds\.xboxlive\.com/i, 'https://images-eds-ssl.xboxlive.com')
+    .replace(/^http:\/\//i, 'https://');
+}
+
+async function verifyImageUrl(url) {
+  if (!url) return false;
+  try {
+    const res = await fetch(url, {
+      method: 'HEAD',
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 async function resolveSteamGameInfo(query, needReleaseDate = false) {
@@ -319,19 +335,25 @@ async function resolveSteamGameInfo(query, needReleaseDate = false) {
 
 async function resolveWikipediaGameInfo(query, needReleaseDate = false) {
   try {
-    const searchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(
-      `${query} video game`
-    )}&limit=3&namespace=0&format=json`;
-    const sRes = await fetch(searchUrl, { headers: { 'User-Agent': 'YearInReviewBot/1.0' } });
-    if (!sRes.ok) return null;
-    const sData = await sRes.json();
-    const titles = Array.isArray(sData?.[1]) ? sData[1] : [];
-    const candidates = [query, ...titles];
+    const candidates = [query];
+    for (const q of [`${query} video game`, query]) {
+      const searchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(
+        q
+      )}&limit=3&namespace=0&format=json`;
+      const sRes = await fetch(searchUrl, { headers: { 'User-Agent': 'YearInReviewBot/1.0' } });
+      if (!sRes.ok) continue;
+      const sData = await sRes.json();
+      const titles = Array.isArray(sData?.[1]) ? sData[1] : [];
+      for (const t of titles) {
+        if (!candidates.includes(t)) candidates.push(t);
+      }
+      if (candidates.length >= 4) break;
+    }
 
     let posterUrl = null;
     let releaseDate = null;
 
-    for (const t of candidates.slice(0, 3)) {
+    for (const t of candidates.slice(0, 5)) {
       const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t.replace(/ /g, '_'))}`;
       const r = await fetch(sumUrl, { headers: { 'User-Agent': 'YearInReviewBot/1.0' } });
       if (!r.ok) continue;
@@ -429,27 +451,42 @@ async function main() {
       (task.mediaType === 'anime' ? imdbIndex.get(`tv:${qNorm}`) || imdbIndex.get(`tv:${dNorm}`) : null) ||
       null;
 
-    // Check cache — re-enrich if missing releaseDate OR if cached Steam URL was a broken rewritten hashed header.jpg
+    // Check cache — re-verify any Xbox/Microsoft URL (legacy Xbox 360 images-eds URLs or 500s) and broken Steam rewrites
     const cached = cache[task.key];
-    const hasBrokenSteamRewrite =
-      cached?.posterUrl && /steamstatic\.com\/store_item_assets\/steam\/apps\/\d+\/[a-f0-9]{20,}\/header\.jpg/i.test(cached.posterUrl);
-    if (cached && cached.posterUrl && !hasBrokenSteamRewrite && (!task.needReleaseDate || 'releaseDate' in cached)) {
+    let cachedValid = Boolean(cached && cached.posterUrl);
+    if (cachedValid) {
+      if (/steamstatic\.com\/store_item_assets\/steam\/apps\/\d+\/[a-f0-9]{20,}\/header\.jpg/i.test(cached.posterUrl)) {
+        cachedValid = false;
+      } else if (cached.artSource === 'xbox' || /xboxlive\.com|s-microsoft\.com/i.test(cached.posterUrl)) {
+        const upgraded = toHttps(cached.posterUrl);
+        if (await verifyImageUrl(upgraded)) {
+          cached.posterUrl = upgraded;
+        } else {
+          cachedValid = false;
+        }
+      }
+    }
+
+    if (cachedValid && (!task.needReleaseDate || 'releaseDate' in cached)) {
       cached.posterUrl = toHttps(cached.posterUrl);
       resolvedCount++;
       return;
     }
 
-    let posterUrl = hasBrokenSteamRewrite ? null : toHttps(cached?.posterUrl || null);
-    let artSource = hasBrokenSteamRewrite ? null : cached?.artSource || null;
+    let posterUrl = cachedValid ? toHttps(cached.posterUrl) : null;
+    let artSource = cachedValid ? cached.artSource : null;
     let releaseDate = cached?.releaseDate ?? null;
 
     if (task.mediaType === 'game') {
-      // 1. Try Xbox Live title index for instant box art
+      // 1. Try Xbox Live title index (ONLY accept if HEAD returns 200!)
       if (!posterUrl) {
         const xblHit = xboxIndex.get(qNorm) || xboxIndex.get(dNorm) || null;
         if (xblHit) {
-          posterUrl = toHttps(xblHit);
-          artSource = 'xbox';
+          const safeXbl = toHttps(xblHit);
+          if (await verifyImageUrl(safeXbl)) {
+            posterUrl = safeXbl;
+            artSource = 'xbox';
+          }
         }
       }
 

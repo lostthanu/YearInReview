@@ -41,11 +41,11 @@ jobs:
             data/tmdb_cache.json
             data/xbl_cache.json
             data/best_by_year_cache.json
-          key: media-xbox-best-cache-v3-${{ hashFiles('data/imdb_ratings.csv', 'data/best_by_year.json') }}
+          key: media-xbox-best-cache-v4-${{ hashFiles('data/imdb_ratings.csv', 'data/best_by_year.json') }}
           restore-keys: |
+            media-xbox-best-cache-v4-
             media-xbox-best-cache-v3-
             media-xbox-best-cache-v2-
-            media-xbox-best-cache-v1-
 
       - name: Refresh Trakt OAuth token & rotate secret
         env:
