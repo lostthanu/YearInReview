@@ -279,6 +279,36 @@ async function fetchTmdbArtworkForItem(item, cache) {
   let tmdbGenreIds = [];
 
   try {
+    // 0. Fast path for episodes when Trakt already provided the parent show's TMDB ID
+    if (item.type === 'episode' && item.tmdbId) {
+      const showKey = `show_id:${item.tmdbId}`;
+      let showArt = cache[showKey];
+      if (!showArt || !('originalLanguage' in showArt)) {
+        const show = await tmdbFetch(`/tv/${item.tmdbId}`);
+        showArt = {
+          posterUrl: tmdbImage(show.poster_path, 'w500'),
+          backdropUrl: tmdbImage(show.backdrop_path, 'w1280'),
+          originalLanguage: show.original_language || null,
+          originCountry: Array.isArray(show.origin_country) ? show.origin_country : [],
+          tmdbGenreIds: Array.isArray(show.genres) ? show.genres.map((g) => g.id) : [],
+        };
+        cache[showKey] = showArt;
+      }
+      if (showArt.posterUrl && showArt.originalLanguage) {
+        const art = {
+          posterUrl: showArt.posterUrl,
+          backdropUrl: showArt.backdropUrl,
+          stillUrl: cached?.stillUrl || null,
+          tmdbId: item.tmdbId,
+          originalLanguage: showArt.originalLanguage,
+          originCountry: showArt.originCountry || [],
+          tmdbGenreIds: showArt.tmdbGenreIds || [],
+        };
+        cache[cacheKey] = art;
+        return art;
+      }
+    }
+
     // 1. Direct lookup via IMDb ID
     if (item.imdbId) {
       const data = await tmdbFetch(`/find/${encodeURIComponent(item.imdbId)}?external_source=imdb_id`);
@@ -382,40 +412,129 @@ async function mapWithConcurrency(items, concurrency, fn) {
   await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, worker));
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function traktGetJson(url, attempt = 1) {
+  const res = await fetch(url, {
+    headers: {
+      'Content-Type': 'application/json',
+      'trakt-api-version': '2',
+      'trakt-api-key': TRAKT_CLIENT_ID,
+    },
+  });
+  if (res.status === 429 && attempt <= 4) {
+    const retryAfter = Number(res.headers.get('retry-after') || 2);
+    console.warn(`  [Trakt] Rate limited (429), waiting ${retryAfter}s...`);
+    await sleep(Math.max(1000, retryAfter * 1000));
+    return traktGetJson(url, attempt + 1);
+  }
+  if (!res.ok) {
+    if (res.status === 401) {
+      throw new Error('Trakt returned 401 Unauthorized (check TRAKT_CLIENT_ID or profile privacy).');
+    }
+    if (res.status === 404) {
+      throw new Error(`Trakt user "${TRAKT_USERNAME}" not found (check TRAKT_USERNAME).`);
+    }
+    throw new Error(`Trakt API error ${res.status} on ${url}`);
+  }
+  const data = await res.json();
+  return { data, headers: res.headers };
+}
+
 async function fetchTraktHistory(year) {
   const startAt = `${year}-01-01T00:00:00.000Z`;
   const endAt = `${year}-12-31T23:59:59.999Z`;
+  const seenEventIds = new Set();
   const allEntries = [];
+  const MAX_PAGES = 150;
   let page = 1;
-  let totalPages = 1;
+  let totalPagesHeader = null;
+  let itemCountHeader = null;
+  let limitHeader = null;
+  let firstPageSampleHeaders = {};
 
   console.log(`[Trakt] Fetching ${year} watch history for @${TRAKT_USERNAME}...`);
-  while (page <= totalPages) {
+  while (page <= MAX_PAGES) {
     const url = `https://api.trakt.tv/users/${encodeURIComponent(TRAKT_USERNAME)}/history?start_at=${encodeURIComponent(startAt)}&end_at=${encodeURIComponent(endAt)}&limit=100&page=${page}&extended=full`;
-    const res = await fetch(url, {
-      headers: {
-        'Content-Type': 'application/json',
-        'trakt-api-version': '2',
-        'trakt-api-key': TRAKT_CLIENT_ID,
-      },
-    });
-    if (!res.ok) {
-      if (res.status === 401) {
-        throw new Error('Trakt returned 401 Unauthorized (check TRAKT_CLIENT_ID or profile privacy).');
-      }
-      if (res.status === 404) {
-        throw new Error(`Trakt user "${TRAKT_USERNAME}" not found (check TRAKT_USERNAME).`);
-      }
-      throw new Error(`Trakt API error ${res.status} on page ${page}`);
+    const { data: batch, headers } = await traktGetJson(url);
+
+    if (page === 1) {
+      limitHeader = Number(headers.get('x-pagination-limit') || 0) || null;
+      totalPagesHeader = Number(headers.get('x-pagination-page-count') || 0) || null;
+      itemCountHeader = Number(headers.get('x-pagination-item-count') || 0) || null;
+      firstPageSampleHeaders = {
+        page: headers.get('x-pagination-page'),
+        limit: headers.get('x-pagination-limit'),
+        pageCount: headers.get('x-pagination-page-count'),
+        itemCount: headers.get('x-pagination-item-count'),
+      };
+      console.log(
+        `  [Trakt] Pagination headers: limit=${firstPageSampleHeaders.limit}, pageCount=${firstPageSampleHeaders.pageCount}, itemCount=${firstPageSampleHeaders.itemCount}`
+      );
     }
-    const batch = await res.json();
-    allEntries.push(...batch);
-    const pageCountHeader = Number(res.headers.get('x-pagination-page-count') || 1);
-    totalPages = Number.isFinite(pageCountHeader) && pageCountHeader > 0 ? pageCountHeader : 1;
-    console.log(`  [Trakt] Page ${page}/${totalPages} (${batch.length} events)`);
+
+    if (!Array.isArray(batch) || batch.length === 0) {
+      console.log(`  [Trakt] Page ${page} empty — done.`);
+      break;
+    }
+
+    let addedThisPage = 0;
+    let passedStartOfYear = false;
+    for (const ev of batch) {
+      if (ev.watched_at && ev.watched_at < startAt) {
+        passedStartOfYear = true;
+        continue;
+      }
+      const evId = ev.id != null ? String(ev.id) : `${ev.type}:${ev.watched_at}:${ev.episode?.ids?.trakt || ev.movie?.ids?.trakt}`;
+      if (seenEventIds.has(evId)) continue;
+      seenEventIds.add(evId);
+      allEntries.push(ev);
+      addedThisPage++;
+    }
+
+    console.log(
+      `  [Trakt] Page ${page}/${totalPagesHeader || '?'} (received=${batch.length}, added=${addedThisPage}, total=${allEntries.length})`
+    );
+
+    // Stop when we've genuinely reached the end:
+    // - passed start of target year, OR
+    // - zero new events were returned (prevents loops if server ignores page param)
+    // Note: intentionally probe page+1 even if pageCount header says 1 in case the server clamped or omitted pagination headers.
+    if (passedStartOfYear || addedThisPage === 0) break;
+    if (totalPagesHeader && page >= totalPagesHeader && (!limitHeader || batch.length < limitHeader)) {
+      // Only break early if we also received fewer than 25 items (or explicitly trust high pageCount > 1)
+      if (batch.length < 25 || totalPagesHeader > 1) break;
+    }
+
     page++;
+    await sleep(100);
   }
-  return allEntries;
+
+  // Also grab Trakt's official stats summary for verification/debugging
+  let stats = null;
+  try {
+    const res = await traktGetJson(`https://api.trakt.tv/users/${encodeURIComponent(TRAKT_USERNAME)}/stats`);
+    stats = {
+      moviesWatched: res.data?.movies?.watched ?? null,
+      episodesWatched: res.data?.episodes?.watched ?? null,
+      showsWatched: res.data?.shows?.watched ?? null,
+    };
+    console.log(`  [Trakt] All-time account stats:`, stats);
+  } catch (err) {
+    console.warn(`  [Trakt] Could not fetch /stats: ${err.message}`);
+  }
+
+  return {
+    entries: allEntries,
+    debug: {
+      pagesFetched: page,
+      paginationHeaders: firstPageSampleHeaders,
+      totalReceived: allEntries.length,
+      accountAllTimeStats: stats,
+    },
+  };
 }
 
 async function main() {
@@ -534,7 +653,7 @@ async function main() {
 
   if (!SKIP_TRAKT && TRAKT_CLIENT_ID && TRAKT_USERNAME) {
     try {
-      const history = await fetchTraktHistory(REVIEW_YEAR);
+      const { entries: history, debug: traktDebug } = await fetchTraktHistory(REVIEW_YEAR);
       traktUsed = true;
 
       const hourBuckets = Array(24).fill(0);
@@ -741,6 +860,7 @@ async function main() {
           hour: `${String(hour).padStart(2, '0')}:00`,
           count,
         })),
+        debug: traktDebug,
       };
     } catch (err) {
       traktError = err.message;

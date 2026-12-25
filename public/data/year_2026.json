@@ -1,9 +1,11 @@
 {
   "meta": {
     "year": 2026,
-    "generatedAt": "2026-12-25T17:06:56.226Z",
+    "generatedAt": "2026-12-25T19:12:08.103Z",
     "traktUsername": null,
     "excludedGamesCount": 5,
+    "animeCount": 0,
+    "tamilCount": 0,
     "sources": {
       "imdb": {
         "enabled": true,
@@ -1218,9 +1220,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt41616869",
@@ -1256,9 +1263,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt21914648",
@@ -1297,9 +1309,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt37914685",
@@ -1333,9 +1350,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt40339350",
@@ -1379,9 +1401,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt38079840",
@@ -1418,9 +1445,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt40729211",
@@ -1456,9 +1488,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt41591873",
@@ -1494,9 +1531,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt41616870",
@@ -1532,9 +1574,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt40729209",
@@ -1570,9 +1617,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt40729210",
@@ -1608,9 +1660,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt40729212",
@@ -1646,9 +1703,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       }
     ],
     "topMovies": [
@@ -1686,9 +1748,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt37501035",
@@ -1725,9 +1792,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt44090278",
@@ -1763,9 +1835,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt35684868",
@@ -1800,9 +1877,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt38123566",
@@ -1837,9 +1919,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt35538033",
@@ -1872,9 +1959,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt32237111",
@@ -1910,9 +2002,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt39139925",
@@ -1947,9 +2044,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt34515768",
@@ -1985,9 +2087,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt36596965",
@@ -2022,9 +2129,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt22084616",
@@ -2060,9 +2172,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt38192494",
@@ -2101,9 +2218,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       }
     ],
     "topSeries": [
@@ -2141,9 +2263,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt14403178",
@@ -2175,9 +2302,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt33332385",
@@ -2211,9 +2343,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt19244304",
@@ -2245,9 +2382,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt35466672",
@@ -2279,9 +2421,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt39151086",
@@ -2313,9 +2460,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt21975436",
@@ -2349,9 +2501,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt38856253",
@@ -2384,9 +2541,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       }
     ],
     "topShows": [
@@ -2664,9 +2826,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt30460421",
@@ -2701,9 +2868,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt37914685",
@@ -2737,9 +2909,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt37501035",
@@ -2776,9 +2953,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt34721122",
@@ -2816,9 +2998,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt33379543",
@@ -2853,9 +3040,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt39796704",
@@ -2893,9 +3085,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt12042730",
@@ -2931,9 +3128,101 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
+      },
+      {
+        "id": "tt38876071",
+        "imdbId": "tt38876071",
+        "tmdbId": null,
+        "title": "Paradise: The Mailman",
+        "showTitle": "Paradise",
+        "episodeTitle": "The Mailman",
+        "season": null,
+        "episode": null,
+        "type": "episode",
+        "yourRating": 9,
+        "imdbRating": 8.2,
+        "delta": 0.8,
+        "numVotes": 2889,
+        "runtimeMins": 54,
+        "year": 2026,
+        "releaseDate": "2026-03-09",
+        "date": "2026-04-05",
+        "month": 4,
+        "genres": [
+          "Drama",
+          "Thriller",
+          "Action",
+          "Mystery",
+          "Sci-Fi"
+        ],
+        "directors": [
+          "Liza Johnson"
+        ],
+        "imdbUrl": "https://www.imdb.com/title/tt38876071",
+        "traktWatchedCount": 0,
+        "lastWatchedAt": null,
+        "posterUrl": null,
+        "backdropUrl": null,
+        "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
+        "source": [
+          "imdb"
+        ],
+        "isAnime": false,
+        "isTamil": false
+      },
+      {
+        "id": "tt40246848",
+        "imdbId": "tt40246848",
+        "tmdbId": null,
+        "title": "Silo: It's All Good",
+        "showTitle": "Silo",
+        "episodeTitle": "It's All Good",
+        "season": null,
+        "episode": null,
+        "type": "episode",
+        "yourRating": 8,
+        "imdbRating": 7.2,
+        "delta": 0.8,
+        "numVotes": 6838,
+        "runtimeMins": 52,
+        "year": 2026,
+        "releaseDate": "2026-07-10",
+        "date": "2026-09-01",
+        "month": 9,
+        "genres": [
+          "Drama",
+          "Sci-Fi",
+          "Mystery",
+          "Adventure"
+        ],
+        "directors": [
+          "Michael Dinner"
+        ],
+        "imdbUrl": "https://www.imdb.com/title/tt40246848",
+        "traktWatchedCount": 0,
+        "lastWatchedAt": null,
+        "posterUrl": null,
+        "backdropUrl": null,
+        "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
+        "source": [
+          "imdb"
+        ],
+        "isAnime": false,
+        "isTamil": false
       }
     ],
     "hotTakes": [
@@ -2972,9 +3261,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt38856253",
@@ -3007,9 +3301,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt33266182",
@@ -3044,9 +3343,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt40985759",
@@ -3086,9 +3390,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt35699180",
@@ -3124,9 +3433,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt21975436",
@@ -3160,9 +3474,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt33014583",
@@ -3197,9 +3516,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt37786118",
@@ -3235,9 +3559,98 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
+      },
+      {
+        "id": "tt38770265",
+        "imdbId": "tt38770265",
+        "tmdbId": null,
+        "title": "It: Welcome to Derry: Winter Fire",
+        "showTitle": "It: Welcome to Derry",
+        "episodeTitle": "Winter Fire",
+        "season": null,
+        "episode": null,
+        "type": "episode",
+        "yourRating": 7,
+        "imdbRating": 9.2,
+        "delta": -2.2,
+        "numVotes": 23148,
+        "runtimeMins": 68,
+        "year": 2025,
+        "releaseDate": "2025-12-15",
+        "date": "2026-02-05",
+        "month": 2,
+        "genres": [
+          "Horror",
+          "Fantasy"
+        ],
+        "directors": [
+          "Andy Muschietti"
+        ],
+        "imdbUrl": "https://www.imdb.com/title/tt38770265",
+        "traktWatchedCount": 0,
+        "lastWatchedAt": null,
+        "posterUrl": null,
+        "backdropUrl": null,
+        "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
+        "source": [
+          "imdb"
+        ],
+        "isAnime": false,
+        "isTamil": false
+      },
+      {
+        "id": "tt35699172",
+        "imdbId": "tt35699172",
+        "tmdbId": null,
+        "title": "Widow's Bay: Our History",
+        "showTitle": "Widow's Bay",
+        "episodeTitle": "Our History",
+        "season": null,
+        "episode": null,
+        "type": "episode",
+        "yourRating": 6,
+        "imdbRating": 7.8,
+        "delta": -1.8,
+        "numVotes": 7123,
+        "runtimeMins": 37,
+        "year": 2026,
+        "releaseDate": "2026-05-27",
+        "date": "2026-07-20",
+        "month": 7,
+        "genres": [
+          "Horror",
+          "Mystery",
+          "Thriller",
+          "Comedy"
+        ],
+        "directors": [
+          "Ti West"
+        ],
+        "imdbUrl": "https://www.imdb.com/title/tt35699172",
+        "traktWatchedCount": 0,
+        "lastWatchedAt": null,
+        "posterUrl": null,
+        "backdropUrl": null,
+        "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
+        "source": [
+          "imdb"
+        ],
+        "isAnime": false,
+        "isTamil": false
       }
     ],
     "lowestRated": [
@@ -3277,9 +3690,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt32526110",
@@ -3316,9 +3734,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt31969655",
@@ -3354,9 +3777,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt39796686",
@@ -3394,9 +3822,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt35019998",
@@ -3431,9 +3864,14 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
       },
       {
         "id": "tt33266182",
@@ -3468,9 +3906,183 @@
         "posterUrl": null,
         "backdropUrl": null,
         "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
         "source": [
           "imdb"
-        ]
+        ],
+        "isAnime": false,
+        "isTamil": false
+      },
+      {
+        "id": "tt38856253",
+        "imdbId": "tt38856253",
+        "tmdbId": null,
+        "title": "Exam",
+        "showTitle": "Exam",
+        "episodeTitle": null,
+        "season": null,
+        "episode": null,
+        "type": "show",
+        "yourRating": 5,
+        "imdbRating": 7.8,
+        "delta": -2.8,
+        "numVotes": 1521,
+        "runtimeMins": 30,
+        "year": 2026,
+        "releaseDate": "2026-05-15",
+        "date": "2026-07-03",
+        "month": 7,
+        "genres": [
+          "Crime",
+          "Drama",
+          "Thriller"
+        ],
+        "directors": [],
+        "imdbUrl": "https://www.imdb.com/title/tt38856253",
+        "traktWatchedCount": 0,
+        "lastWatchedAt": null,
+        "posterUrl": null,
+        "backdropUrl": null,
+        "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
+        "source": [
+          "imdb"
+        ],
+        "isAnime": false,
+        "isTamil": false
+      },
+      {
+        "id": "tt33379543",
+        "imdbId": "tt33379543",
+        "tmdbId": null,
+        "title": "Jana Nayagan",
+        "showTitle": null,
+        "episodeTitle": null,
+        "season": null,
+        "episode": null,
+        "type": "movie",
+        "yourRating": 6,
+        "imdbRating": 5,
+        "delta": 1,
+        "numVotes": 7736,
+        "runtimeMins": 183,
+        "year": 2026,
+        "releaseDate": "2026-07-24",
+        "date": "2026-07-29",
+        "month": 7,
+        "genres": [
+          "Action",
+          "Thriller",
+          "Drama"
+        ],
+        "directors": [
+          "H. Vinoth"
+        ],
+        "imdbUrl": "https://www.imdb.com/title/tt33379543",
+        "traktWatchedCount": 0,
+        "lastWatchedAt": null,
+        "posterUrl": null,
+        "backdropUrl": null,
+        "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
+        "source": [
+          "imdb"
+        ],
+        "isAnime": false,
+        "isTamil": false
+      },
+      {
+        "id": "tt34284946",
+        "imdbId": "tt34284946",
+        "tmdbId": null,
+        "title": "I'm Game",
+        "showTitle": null,
+        "episodeTitle": null,
+        "season": null,
+        "episode": null,
+        "type": "movie",
+        "yourRating": 6,
+        "imdbRating": 5.9,
+        "delta": 0.1,
+        "numVotes": 6143,
+        "runtimeMins": 180,
+        "year": 2026,
+        "releaseDate": "2026-09-03",
+        "date": "2026-11-19",
+        "month": 11,
+        "genres": [
+          "Thriller",
+          "Action",
+          "Crime",
+          "Fantasy"
+        ],
+        "directors": [
+          "Nahas Hidhayath"
+        ],
+        "imdbUrl": "https://www.imdb.com/title/tt34284946",
+        "traktWatchedCount": 0,
+        "lastWatchedAt": null,
+        "posterUrl": null,
+        "backdropUrl": null,
+        "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
+        "source": [
+          "imdb"
+        ],
+        "isAnime": false,
+        "isTamil": false
+      },
+      {
+        "id": "tt33988385",
+        "imdbId": "tt33988385",
+        "tmdbId": null,
+        "title": "Karuppu",
+        "showTitle": null,
+        "episodeTitle": null,
+        "season": null,
+        "episode": null,
+        "type": "movie",
+        "yourRating": 6,
+        "imdbRating": 6.1,
+        "delta": -0.1,
+        "numVotes": 13233,
+        "runtimeMins": 150,
+        "year": 2026,
+        "releaseDate": "2026-05-14",
+        "date": "2026-06-13",
+        "month": 6,
+        "genres": [
+          "Action",
+          "Drama",
+          "Comedy",
+          "Fantasy"
+        ],
+        "directors": [
+          "RJ Balaji",
+          "Rahul Raj"
+        ],
+        "imdbUrl": "https://www.imdb.com/title/tt33988385",
+        "traktWatchedCount": 0,
+        "lastWatchedAt": null,
+        "posterUrl": null,
+        "backdropUrl": null,
+        "stillUrl": null,
+        "originalLanguage": null,
+        "originCountry": [],
+        "tmdbGenreIds": [],
+        "source": [
+          "imdb"
+        ],
+        "isAnime": false,
+        "isTamil": false
       }
     ],
     "topDirectors": [
@@ -3577,9 +4189,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt41616869",
@@ -3615,9 +4232,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt34515768",
@@ -3653,9 +4275,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt40729212",
@@ -3691,9 +4318,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38192494",
@@ -3732,9 +4364,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt40729211",
@@ -3770,9 +4407,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35682855",
@@ -3808,9 +4450,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt40729210",
@@ -3846,9 +4493,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt34284946",
@@ -3884,9 +4536,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt40729209",
@@ -3922,9 +4579,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt33318732",
@@ -3961,9 +4623,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt40729208",
@@ -3999,9 +4666,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt44090278",
@@ -4037,9 +4709,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39239754",
@@ -4077,9 +4754,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38162679",
@@ -4115,9 +4797,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38915678",
@@ -4154,9 +4841,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt34599269",
@@ -4190,9 +4882,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt31969655",
@@ -4228,9 +4925,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38990690",
@@ -4263,9 +4965,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt36596965",
@@ -4300,9 +5007,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt33266182",
@@ -4337,9 +5049,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt33029123",
@@ -4375,9 +5092,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35538033",
@@ -4410,9 +5132,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35712605",
@@ -4446,9 +5173,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt41591874",
@@ -4484,9 +5216,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt41591873",
@@ -4522,9 +5259,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35836025",
@@ -4560,9 +5302,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39182942",
@@ -4598,9 +5345,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt41591872",
@@ -4636,9 +5388,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39182946",
@@ -4674,9 +5431,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39462372",
@@ -4712,9 +5474,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt37501035",
@@ -4751,9 +5518,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt26443597",
@@ -4792,9 +5564,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt22084616",
@@ -4830,9 +5607,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39182937",
@@ -4868,9 +5650,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt40246848",
@@ -4906,9 +5693,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt40246850",
@@ -4944,9 +5736,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35047389",
@@ -4982,9 +5779,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt11378946",
@@ -5020,9 +5822,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt37458495",
@@ -5058,9 +5865,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35723557",
@@ -5095,9 +5907,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt37737315",
@@ -5132,9 +5949,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35699176",
@@ -5170,9 +5992,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt33332385",
@@ -5206,9 +6033,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt33379543",
@@ -5243,9 +6075,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt32237111",
@@ -5281,9 +6118,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35699178",
@@ -5319,9 +6161,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35699177",
@@ -5357,9 +6204,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35699172",
@@ -5395,9 +6247,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35699179",
@@ -5433,9 +6290,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35699180",
@@ -5471,9 +6333,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38856253",
@@ -5506,9 +6373,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35699173",
@@ -5544,9 +6416,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35699174",
@@ -5582,9 +6459,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt37914685",
@@ -5618,9 +6500,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39796703",
@@ -5658,9 +6545,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39796704",
@@ -5698,9 +6590,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt37971394",
@@ -5735,9 +6632,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt37914441",
@@ -5771,9 +6673,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39796697",
@@ -5811,9 +6718,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt33988385",
@@ -5850,9 +6762,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39796695",
@@ -5890,9 +6807,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39796693",
@@ -5930,9 +6852,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt32741341",
@@ -5968,9 +6895,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt37458112",
@@ -6008,9 +6940,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39796692",
@@ -6048,9 +6985,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt14403178",
@@ -6082,9 +7024,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39796689",
@@ -6122,9 +7069,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39139925",
@@ -6159,9 +7111,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt12042730",
@@ -6197,9 +7154,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt30460421",
@@ -6234,9 +7196,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39796686",
@@ -6274,9 +7241,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt40985759",
@@ -6316,9 +7288,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt40956690",
@@ -6357,9 +7334,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt13911284",
@@ -6395,9 +7377,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt21975436",
@@ -6431,9 +7418,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt34721122",
@@ -6471,9 +7463,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39796684",
@@ -6511,9 +7508,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt34058411",
@@ -6547,9 +7549,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38693888",
@@ -6584,9 +7591,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38789454",
@@ -6620,9 +7632,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt40339350",
@@ -6666,9 +7683,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39463286",
@@ -6706,9 +7728,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39255646",
@@ -6742,9 +7769,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt37472213",
@@ -6778,9 +7810,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35466672",
@@ -6812,9 +7849,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39370459",
@@ -6853,9 +7895,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35019998",
@@ -6890,9 +7937,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35499034",
@@ -6926,9 +7978,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38867087",
@@ -6965,9 +8022,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38876074",
@@ -7004,9 +8066,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38876071",
@@ -7043,9 +8110,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38876073",
@@ -7082,9 +8154,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38876069",
@@ -7121,9 +8198,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35856965",
@@ -7161,9 +8243,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt37786118",
@@ -7199,9 +8286,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38547643",
@@ -7237,9 +8329,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38876066",
@@ -7276,9 +8373,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt37913713",
@@ -7316,9 +8418,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt39151086",
@@ -7350,9 +8457,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38177444",
@@ -7386,9 +8498,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38177447",
@@ -7422,9 +8539,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38752902",
@@ -7461,9 +8583,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38079840",
@@ -7500,9 +8627,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38177438",
@@ -7536,9 +8668,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt32526110",
@@ -7575,9 +8712,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38079831",
@@ -7614,9 +8756,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38079830",
@@ -7653,9 +8800,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38079833",
@@ -7692,9 +8844,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt29137511",
@@ -7731,9 +8888,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38123566",
@@ -7768,9 +8930,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt33014583",
@@ -7805,9 +8972,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt29606526",
@@ -7841,9 +9013,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt36758870",
@@ -7879,9 +9056,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt36758871",
@@ -7917,9 +9099,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt36758869",
@@ -7955,9 +9142,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt36116508",
@@ -7993,9 +9185,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt36926733",
@@ -8030,9 +9227,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38770265",
@@ -8066,9 +9268,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt19244304",
@@ -8100,9 +9307,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt32158505",
@@ -8138,9 +9350,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt38116637",
@@ -8174,9 +9391,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt37690652",
@@ -8212,9 +9434,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt36582268",
@@ -8248,9 +9475,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt30842030",
@@ -8284,9 +9516,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt30842032",
@@ -8320,9 +9557,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt30842029",
@@ -8356,9 +9598,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt30842027",
@@ -8392,9 +9639,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt35684868",
@@ -8429,9 +9681,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt28142095",
@@ -8467,9 +9724,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt32423736",
@@ -8506,9 +9768,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt36616410",
@@ -8543,9 +9810,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt26542133",
@@ -8579,9 +9851,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt21914684",
@@ -8620,9 +9897,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt21912390",
@@ -8662,9 +9944,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt21912386",
@@ -8702,9 +9989,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt21912384",
@@ -8742,9 +10034,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt21914648",
@@ -8783,9 +10080,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt21912360",
@@ -8823,9 +10125,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt21914626",
@@ -8864,9 +10171,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     },
     {
       "id": "tt18268644",
@@ -8905,9 +10217,14 @@
       "posterUrl": null,
       "backdropUrl": null,
       "stillUrl": null,
+      "originalLanguage": null,
+      "originCountry": [],
+      "tmdbGenreIds": [],
       "source": [
         "imdb"
-      ]
+      ],
+      "isAnime": false,
+      "isTamil": false
     }
   ]
 }
