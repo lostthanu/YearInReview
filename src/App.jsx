@@ -21,6 +21,7 @@ import PosterCard from './components/PosterCard.jsx';
 import AnalyticsSection from './components/AnalyticsSection.jsx';
 import TitleExplorer from './components/TitleExplorer.jsx';
 import DetailModal from './components/DetailModal.jsx';
+import TasteSpotlight from './components/TasteSpotlight.jsx';
 import { formatRuntime, posterGradient } from './utils/format.js';
 
 const TABS = [
@@ -120,7 +121,6 @@ export default function App() {
   }
 
   const { meta, summary, highlights, traktInsights } = data;
-  const topShow = highlights.topShows[0];
   const topEpisode = highlights.topEpisodes[0];
   const topMovie = highlights.topMovies[0];
   const avgDeltaStr = summary.avgDelta >= 0 ? `+${summary.avgDelta.toFixed(2)}` : summary.avgDelta.toFixed(2);
@@ -389,6 +389,9 @@ export default function App() {
               </div>
             </section>
 
+            {/* Prominent Cover-Art Spotlights: Hidden Gems, Hot Takes, Lowest Rated (10 each) */}
+            <TasteSpotlight year={meta.year} highlights={highlights} onSelectItem={setSelectedItem} />
+
             {/* Full Interactive Analytics right on Overview too! */}
             <section className="space-y-4">
               <div>
@@ -529,64 +532,38 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Directors & Lowest Rated */}
-              <div className="space-y-5">
-                <div className="glass-card rounded-2xl p-5 sm:p-6">
-                  <h3 className="font-display font-bold text-lg text-white flex items-center gap-2 mb-4">
-                    <User className="w-5 h-5 text-cinemaOrange-400" />
-                    Top Movie Directors
-                  </h3>
-                  <div className="space-y-2">
-                    {highlights.topDirectors.slice(0, 5).map((dir) => (
-                      <div
-                        key={dir.name}
-                        className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06]"
-                      >
-                        <div className="min-w-0">
-                          <div className="text-sm font-semibold text-white truncate">{dir.name}</div>
-                          <div className="text-xs text-zinc-400 truncate">{dir.titles.join(', ')}</div>
+              {/* Directors */}
+              <div className="glass-card rounded-2xl p-5 sm:p-6">
+                <h3 className="font-display font-bold text-lg text-white flex items-center gap-2 mb-4">
+                  <User className="w-5 h-5 text-cinemaOrange-400" />
+                  Top Movie Directors
+                </h3>
+                <div className="space-y-2">
+                  {highlights.topDirectors.slice(0, 8).map((dir) => (
+                    <div
+                      key={dir.name}
+                      className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06]"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-white truncate">{dir.name}</div>
+                        <div className="text-xs text-zinc-400 truncate">{dir.titles.join(', ')}</div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-xs font-bold text-orange-300 tabular-nums">
+                          {dir.avgRating?.toFixed(1)} avg
                         </div>
-                        <div className="text-right shrink-0">
-                          <div className="text-xs font-bold text-orange-300 tabular-nums">
-                            {dir.avgRating?.toFixed(1)} avg
-                          </div>
-                          <div className="text-[11px] text-zinc-500">
-                            {dir.count} film{dir.count > 1 ? 's' : ''}
-                          </div>
+                        <div className="text-[11px] text-zinc-500">
+                          {dir.count} film{dir.count > 1 ? 's' : ''}
                         </div>
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
                 </div>
-
-                {topShow && (
-                  <div className="glass-card rounded-2xl p-5 border border-cinemaOrange-500/30">
-                    <div className="text-xs uppercase tracking-wider text-orange-300 font-semibold">
-                      Lowest Rated of {meta.year}
-                    </div>
-                    <div className="mt-3 space-y-2">
-                      {highlights.lowestRated.slice(0, 3).map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setSelectedItem(item)}
-                          className="w-full text-left flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] transition"
-                        >
-                          <span className="text-sm text-zinc-200 truncate">
-                            {item.type === 'episode' && item.episodeTitle
-                              ? `${item.showTitle}: ${item.episodeTitle}`
-                              : item.title}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-cinemaOrange-500/20 text-orange-300 tabular-nums shrink-0">
-                            {item.yourRating}/10
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
+
+            {/* Full poster-art Top/Lowest 10 spotlights */}
+            <TasteSpotlight year={meta.year} highlights={highlights} onSelectItem={setSelectedItem} />
           </div>
         )}
 

@@ -24,8 +24,6 @@ import {
   Clock,
   Layers,
   Award,
-  ThumbsUp,
-  ThumbsDown,
 } from 'lucide-react';
 import ActivityHeatmap from './ActivityHeatmap.jsx';
 
@@ -131,7 +129,7 @@ function CustomScatterTooltip({ active, payload }) {
 
 export default function AnalyticsSection({ data, onSelectItem }) {
   const [genreMode, setGenreMode] = useState('count'); // 'count' | 'avgRating'
-  const { summary, monthly, ratingDistribution, genres, dayOfWeek, heatmap, releaseYears, highlights, items } = data;
+  const { summary, monthly, ratingDistribution, genres, dayOfWeek, heatmap, releaseYears, items } = data;
 
   const scatterMovies = items.filter((i) => (i.type === 'movie' || i.type === 'tv_movie') && i.yourRating && i.imdbRating != null);
   const scatterEpisodes = items.filter((i) => (i.type === 'episode' || i.type === 'show' || i.type === 'miniseries') && i.yourRating && i.imdbRating != null);
@@ -528,71 +526,6 @@ export default function AnalyticsSection({ data, onSelectItem }) {
                 </div>
               );
             })}
-          </div>
-        </div>
-      </div>
-
-      {/* Row 5: Taste Divergences (Hidden Gems & Hot Takes) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="glass-card rounded-2xl p-5 sm:p-6">
-          <h3 className="font-display font-bold text-lg text-white flex items-center gap-2 mb-1">
-            <ThumbsUp className="w-5 h-5 text-cinemaViolet-400" />
-            Your Hidden Gems
-          </h3>
-          <p className="text-xs text-zinc-400 mb-4">Titles you rated highest above the IMDb consensus</p>
-          <div className="space-y-2.5">
-            {highlights.hiddenGems.slice(0, 5).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectItem?.(item)}
-                className="w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.03] hover:bg-cinemaViolet-500/15 border border-white/[0.07] hover:border-cinemaViolet-400/40 transition"
-              >
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-white truncate">
-                    {item.type === 'episode' && item.episodeTitle ? `${item.showTitle}: ${item.episodeTitle}` : item.title}
-                  </div>
-                  <div className="text-xs text-zinc-400">
-                    You: <span className="text-white font-semibold">{item.yourRating}</span> · IMDb:{' '}
-                    <span className="text-amber-300 font-semibold">{item.imdbRating?.toFixed(1)}</span>
-                  </div>
-                </div>
-                <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-cinemaViolet-500/25 text-violet-200 border border-cinemaViolet-400/40 tabular-nums">
-                  +{item.delta.toFixed(1)}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="glass-card rounded-2xl p-5 sm:p-6">
-          <h3 className="font-display font-bold text-lg text-white flex items-center gap-2 mb-1">
-            <ThumbsDown className="w-5 h-5 text-cinemaOrange-400" />
-            Boldest Hot Takes
-          </h3>
-          <p className="text-xs text-zinc-400 mb-4">Titles where you were toughest compared to IMDb</p>
-          <div className="space-y-2.5">
-            {highlights.hotTakes.slice(0, 5).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectItem?.(item)}
-                className="w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.03] hover:bg-cinemaOrange-500/15 border border-white/[0.07] hover:border-cinemaOrange-400/40 transition"
-              >
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-white truncate">
-                    {item.type === 'episode' && item.episodeTitle ? `${item.showTitle}: ${item.episodeTitle}` : item.title}
-                  </div>
-                  <div className="text-xs text-zinc-400">
-                    You: <span className="text-white font-semibold">{item.yourRating}</span> · IMDb:{' '}
-                    <span className="text-amber-300 font-semibold">{item.imdbRating?.toFixed(1)}</span>
-                  </div>
-                </div>
-                <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-cinemaOrange-500/20 text-orange-200 border border-cinemaOrange-400/40 tabular-nums">
-                  {item.delta.toFixed(1)}
-                </span>
-              </button>
-            ))}
           </div>
         </div>
       </div>

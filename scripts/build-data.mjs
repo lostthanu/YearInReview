@@ -994,14 +994,14 @@ async function main() {
   const hiddenGems = [...ratedItems]
     .filter((i) => i.delta != null && i.delta > 0)
     .sort((a, b) => b.delta - a.delta || (b.yourRating || 0) - (a.yourRating || 0))
-    .slice(0, 8);
+    .slice(0, 10);
 
   const hotTakes = [...ratedItems]
     .filter((i) => i.delta != null && i.delta < 0)
     .sort((a, b) => a.delta - b.delta || (a.yourRating || 0) - (b.yourRating || 0))
-    .slice(0, 8);
+    .slice(0, 10);
 
-  const lowestRated = [...ratedItems].sort(byScoreAsc).slice(0, 6);
+  const lowestRated = [...ratedItems].sort(byScoreAsc).slice(0, 10);
 
   const output = {
     meta: {

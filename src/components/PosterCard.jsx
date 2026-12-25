@@ -2,7 +2,7 @@ import React from 'react';
 import { Film, Tv, Sparkles, Star } from 'lucide-react';
 import { posterGradient } from '../utils/format.js';
 
-export default function PosterCard({ item, rank, onClick, compact = false }) {
+export default function PosterCard({ item, rank, onClick, compact = false, accent = 'default', showDeltaFooter = false }) {
   const hasPoster = Boolean(item.posterUrl || item.stillUrl);
   const displayTitle = item.type === 'episode' && item.episodeTitle ? item.episodeTitle : item.title;
   const subtitle =
@@ -13,11 +13,18 @@ export default function PosterCard({ item, rank, onClick, compact = false }) {
       : '';
   const delta = item.delta;
 
+  const hoverRing =
+    accent === 'orange'
+      ? 'hover:border-cinemaOrange-400/60 hover:shadow-glowOrange'
+      : accent === 'violet'
+      ? 'hover:border-cinemaViolet-400/60 hover:shadow-glowViolet'
+      : '';
+
   return (
     <button
       type="button"
       onClick={() => onClick?.(item)}
-      className={`group text-left glass-card glass-card-hover rounded-2xl overflow-hidden flex flex-col w-full h-full focus:outline-none focus:ring-2 focus:ring-cinemaViolet-500/70 ${
+      className={`group text-left glass-card glass-card-hover ${hoverRing} rounded-2xl overflow-hidden flex flex-col w-full h-full focus:outline-none focus:ring-2 focus:ring-cinemaViolet-500/70 ${
         compact ? 'p-2.5' : ''
       }`}
     >
@@ -90,6 +97,8 @@ export default function PosterCard({ item, rank, onClick, compact = false }) {
                 ? 'bg-gradient-vo text-white border-orange-300/60 shadow-glowOrange'
                 : item.yourRating >= 9
                 ? 'bg-cinemaOrange-500/90 text-obsidian-950 border-orange-200/60'
+                : item.yourRating <= 5
+                ? 'bg-orange-950/90 text-orange-200 border-orange-500/60'
                 : 'bg-obsidian-950/80 text-white border-cinemaViolet-400/50'
             }`}
           >
@@ -102,16 +111,16 @@ export default function PosterCard({ item, rank, onClick, compact = false }) {
         {/* IMDb rating pill on poster bottom */}
         {item.imdbRating != null && (
           <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 text-[11px] font-medium">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/60 text-amber-300 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/65 text-amber-300 backdrop-blur-sm">
               <Star className="w-3 h-3 fill-amber-300" />
               {item.imdbRating.toFixed(1)}
             </span>
             {delta != null && delta !== 0 && (
               <span
-                className={`px-1.5 py-0.5 rounded-md backdrop-blur-sm font-semibold tabular-nums ${
+                className={`px-2 py-0.5 rounded-md backdrop-blur-sm font-extrabold tabular-nums border ${
                   delta > 0
-                    ? 'bg-cinemaViolet-500/35 text-violet-200'
-                    : 'bg-orange-500/30 text-orange-200'
+                    ? 'bg-cinemaViolet-600/80 text-white border-violet-300/50'
+                    : 'bg-cinemaOrange-600/85 text-white border-orange-200/50'
                 }`}
               >
                 {delta > 0 ? `+${delta.toFixed(1)}` : delta.toFixed(1)}
@@ -127,6 +136,27 @@ export default function PosterCard({ item, rank, onClick, compact = false }) {
           {displayTitle}
         </div>
         <div className="text-xs text-zinc-400 truncate mt-0.5">{subtitle}</div>
+        {showDeltaFooter && item.imdbRating != null && (
+          <div className="mt-2 pt-2 border-t border-white/[0.08] flex items-center justify-between gap-1 text-[11px] tabular-nums">
+            <span className="text-zinc-400">
+              You <strong className="text-white">{item.yourRating}</strong> · IMDb{' '}
+              <strong className="text-amber-300">{item.imdbRating.toFixed(1)}</strong>
+            </span>
+            {delta != null && (
+              <span
+                className={`font-extrabold ${
+                  delta > 0
+                    ? 'text-cinemaViolet-300'
+                    : delta < 0
+                    ? 'text-cinemaOrange-300'
+                    : 'text-zinc-400'
+                }`}
+              >
+                {delta > 0 ? `+${delta.toFixed(1)}` : delta.toFixed(1)}
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </button>
   );
