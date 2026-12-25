@@ -26,7 +26,7 @@ import DetailModal from './components/DetailModal.jsx';
 import TasteSpotlight from './components/TasteSpotlight.jsx';
 import CategoryView from './components/CategoryView.jsx';
 import TvShowsView from './components/TvShowsView.jsx';
-import { formatRuntime, posterGradient } from './utils/format.js';
+import { formatRuntime, formatShortDate, posterGradient } from './utils/format.js';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: Sparkles },
@@ -318,11 +318,16 @@ export default function App() {
                       </div>
                     </div>
                   )}
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/80 to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/85 to-transparent" />
                   {(item.posterUrl || item.stillUrl) && (
                     <div className="absolute bottom-2 left-2 right-2">
-                      <div className="text-[9px] uppercase tracking-wider text-orange-300 font-bold">
-                        {item.yourRating}/10
+                      <div className="flex items-center justify-between gap-1 text-[9px] uppercase tracking-wider font-bold">
+                        <span className="text-orange-300">{item.yourRating}/10</span>
+                        {(item.lastWatchedAt || item.date) && (
+                          <span className="text-zinc-300 font-semibold normal-case">
+                            {formatShortDate(item.lastWatchedAt || item.date)}
+                          </span>
+                        )}
                       </div>
                       <div className="text-[11px] font-bold text-white truncate">
                         {item.type === 'episode' && item.episodeTitle ? item.episodeTitle : item.title}

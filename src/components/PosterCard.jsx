@@ -1,6 +1,6 @@
 import React from 'react';
-import { Film, Tv, Sparkles, Star } from 'lucide-react';
-import { posterGradient } from '../utils/format.js';
+import { Film, Tv, Sparkles, Star, Calendar } from 'lucide-react';
+import { formatShortDate, posterGradient } from '../utils/format.js';
 
 export default function PosterCard({ item, rank, onClick, compact = false, accent = 'default', showDeltaFooter = false }) {
   const hasPoster = Boolean(item.posterUrl || item.stillUrl);
@@ -12,6 +12,7 @@ export default function PosterCard({ item, rank, onClick, compact = false, accen
       ? `${item.year}${item.directors?.length ? ` · ${item.directors[0]}` : ''}`
       : '';
   const delta = item.delta;
+  const watchedDateLabel = formatShortDate(item.lastWatchedAt || item.date);
 
   const hoverRing =
     accent === 'sakura'
@@ -86,7 +87,7 @@ export default function PosterCard({ item, rank, onClick, compact = false, accen
         )}
 
         {/* Dark bottom scrim for badges */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
 
         {/* Rank badge */}
         {rank != null && (
@@ -128,23 +129,35 @@ export default function PosterCard({ item, rank, onClick, compact = false, accen
           </div>
         )}
 
-        {/* IMDb rating pill on poster bottom */}
-        {item.imdbRating != null && (
-          <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 text-[11px] font-medium">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/65 text-amber-300 backdrop-blur-sm">
-              <Star className="w-3 h-3 fill-amber-300" />
-              {item.imdbRating.toFixed(1)}
-            </span>
-            {delta != null && delta !== 0 && (
-              <span
-                className={`px-2 py-0.5 rounded-md backdrop-blur-sm font-extrabold tabular-nums border ${
-                  delta > 0
-                    ? 'bg-cinemaViolet-600/80 text-white border-violet-300/50'
-                    : 'bg-cinemaOrange-600/85 text-white border-orange-200/50'
-                }`}
-              >
-                {delta > 0 ? `+${delta.toFixed(1)}` : delta.toFixed(1)}
-              </span>
+        {/* Bottom overlay: watched date + IMDb rating & delta */}
+        {(watchedDateLabel || item.imdbRating != null) && (
+          <div className="absolute bottom-2.5 left-2.5 right-2.5 space-y-1.5">
+            {watchedDateLabel && (
+              <div className="flex items-center">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/65 border border-white/10 text-[10px] font-semibold text-zinc-100 backdrop-blur-sm tabular-nums">
+                  <Calendar className="w-2.5 h-2.5 text-zinc-300" />
+                  {watchedDateLabel}
+                </span>
+              </div>
+            )}
+            {item.imdbRating != null && (
+              <div className="flex items-center justify-between gap-2 text-[11px] font-medium">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/65 text-amber-300 backdrop-blur-sm">
+                  <Star className="w-3 h-3 fill-amber-300" />
+                  {item.imdbRating.toFixed(1)}
+                </span>
+                {delta != null && delta !== 0 && (
+                  <span
+                    className={`px-2 py-0.5 rounded-md backdrop-blur-sm font-extrabold tabular-nums border ${
+                      delta > 0
+                        ? 'bg-cinemaViolet-600/80 text-white border-violet-300/50'
+                        : 'bg-cinemaOrange-600/85 text-white border-orange-200/50'
+                    }`}
+                  >
+                    {delta > 0 ? `+${delta.toFixed(1)}` : delta.toFixed(1)}
+                  </span>
+                )}
+              </div>
             )}
           </div>
         )}

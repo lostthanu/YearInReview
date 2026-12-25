@@ -135,8 +135,10 @@ export default function DetailModal({ item, onClose }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             <div className="flex items-center gap-2.5 text-zinc-300">
               <Calendar className="w-4 h-4 text-cinemaViolet-400 shrink-0" />
-              <span className="text-zinc-400">Logged:</span>
-              <span className="font-medium text-white">{formatDate(item.date)}</span>
+              <span className="text-zinc-400">{item.lastWatchedAt ? 'Watched:' : 'Logged:'}</span>
+              <span className="font-medium text-white">
+                {formatDate((item.lastWatchedAt || item.date || '').slice(0, 10))}
+              </span>
             </div>
             <div className="flex items-center gap-2.5 text-zinc-300">
               <Clock className="w-4 h-4 text-cinemaOrange-400 shrink-0" />

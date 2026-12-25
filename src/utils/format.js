@@ -20,6 +20,14 @@ export function formatDate(dateStr) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+export function formatShortDate(dateStr) {
+  if (!dateStr) return null;
+  const iso = dateStr.slice(0, 10);
+  const d = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
 export function typeLabel(type) {
   switch (type) {
     case 'episode':
