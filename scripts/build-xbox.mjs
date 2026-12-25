@@ -388,17 +388,16 @@ async function main() {
   try {
     console.log(`[Xbox] Fetching Xbox Live profile & ${REVIEW_YEAR} achievements via xbl.io...`);
 
-    // 1. Fetch profile
-    let profile = { xuid: null, gamertag: null, gamerpic: null, totalGamerscore: null };
-    let accountDebug = { keys: [], error: null };
+    // 1. Fetch profile (keep xuid internal to this script; never publish it in xbox_2026.json)
+    let xuid = null;
+    let profile = { gamertag: null, gamerpic: null, totalGamerscore: null };
     try {
       const rawAcc = await xblFetch('/account');
       const acc = rawAcc?.content && typeof rawAcc.content === 'object' ? rawAcc.content : rawAcc;
-      accountDebug.keys = acc && typeof acc === 'object' ? Object.keys(acc) : [];
       const pu = acc?.profileUsers?.[0] || acc?.people?.[0] || null;
       if (pu) {
+        xuid = pu.id || pu.xuid || null;
         profile = {
-          xuid: pu.id || pu.xuid || null,
           gamertag:
             extractSetting(pu.settings, 'ModernGamertag') ||
             extractSetting(pu.settings, 'Gamertag') ||
@@ -415,7 +414,6 @@ async function main() {
       }
       console.log(`  [Xbox] Signed in as ${profile.gamertag || 'unknown'} (${profile.totalGamerscore ?? '?'} G total)`);
     } catch (err) {
-      accountDebug.error = err.message;
       console.warn(`  [Xbox] Profile fetch warning: ${err.message}`);
     }
 
@@ -423,9 +421,7 @@ async function main() {
     const {
       titles: rawTitles,
       source: titlesSource,
-      topLevelKeys: titlesTopKeys,
-      errors: titlesErrors,
-    } = await fetchAllTitles(profile.xuid);
+    } = await fetchAllTitles(xuid);
 
     // Save lightweight index of all Xbox titles & cover images for Best By Year game art matching
     if (rawTitles.length > 0) {
@@ -460,17 +456,6 @@ async function main() {
       const isGame = !t.type || t.type === 'Game';
       return isGame && lastAct >= yearStart;
     });
-
-    const sampleTitle = rawTitles[0]
-      ? {
-          keys: Object.keys(rawTitles[0]),
-          name: rawTitles[0].name || null,
-          type: rawTitles[0].type || null,
-          lastActivity: getLastActivity(rawTitles[0]) || null,
-          hasAchievementObj: Boolean(rawTitles[0].achievement),
-          achievementKeys: rawTitles[0].achievement ? Object.keys(rawTitles[0].achievement) : [],
-        }
-      : null;
 
     console.log(`  [Xbox] Found ${activeTitles.length} games played since ${yearStart} (out of ${rawTitles.length} total titles via ${titlesSource || 'none'}).`);
 
@@ -515,7 +500,7 @@ async function main() {
         } else if (apiCallsForTitles < 90) {
           try {
             apiCallsForTitles++;
-            const fetched = await fetchTitleAchievements(titleId, profile.xuid);
+            const fetched = await fetchTitleAchievements(titleId, xuid);
             rawAchs = fetched.map((raw) => parseAchievement(raw, titleInfo));
             cache[titleId] = {
               fingerprint,
@@ -739,15 +724,6 @@ async function main() {
         configured: true,
         error: null,
         apiCallsUsed: apiCallsForTitles + 2,
-        debug: {
-          account: accountDebug,
-          titlesSource,
-          titlesTopKeys,
-          rawTitlesCount: rawTitles.length,
-          activeTitlesCount: activeTitles.length,
-          sampleTitle,
-          titlesErrors,
-        },
       },
       profile,
       summary: {
