@@ -25,10 +25,12 @@ import TitleExplorer from './components/TitleExplorer.jsx';
 import DetailModal from './components/DetailModal.jsx';
 import TasteSpotlight from './components/TasteSpotlight.jsx';
 import CategoryView from './components/CategoryView.jsx';
+import TvShowsView from './components/TvShowsView.jsx';
 import { formatRuntime, posterGradient } from './utils/format.js';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: Sparkles },
+  { id: 'shows', label: 'TV Shows', icon: Tv },
   { id: 'top', label: 'Top Rated', icon: Award },
   { id: 'anime', label: 'Anime', icon: Tv2 },
   { id: 'tamil', label: 'Tamil', icon: Clapperboard },
@@ -229,8 +231,8 @@ export default function App() {
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
-        {/* Main Hero & KPIs (shown on main views; Anime and Tamil tabs render their own themed heroes) */}
-        {activeTab !== 'anime' && activeTab !== 'tamil' && (
+        {/* Main Hero & KPIs (shown on main views; TV Shows, Anime and Tamil tabs render their own heroes) */}
+        {activeTab !== 'shows' && activeTab !== 'anime' && activeTab !== 'tamil' && (
           <>
         {/* Hero section */}
         <section className="relative overflow-hidden rounded-3xl border border-white/10 p-6 sm:p-10 bg-obsidian-900/70 backdrop-blur-xl">
@@ -512,6 +514,10 @@ export default function App() {
               </section>
             )}
           </div>
+        )}
+
+        {activeTab === 'shows' && (
+          <TvShowsView year={meta.year} shows={data.shows || []} />
         )}
 
         {activeTab === 'top' && (

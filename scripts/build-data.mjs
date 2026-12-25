@@ -810,6 +810,7 @@ async function main() {
       return {
         id: r.imdbId,
         imdbId: r.imdbId,
+        showImdbId: r.type === 'show' || r.type === 'miniseries' ? r.imdbId : null,
         tmdbId: null,
         title: r.title,
         showTitle: split.showTitle,
@@ -936,6 +937,7 @@ async function main() {
           const ep = ev.episode;
           const sh = ev.show;
           const imdbId = ep.ids?.imdb || null;
+          const showImdbId = sh.ids?.imdb || null;
           const showTmdbId = sh.ids?.tmdb || null;
           const key = imdbId || `trakt:ep:${ep.ids?.trakt}`;
           const runtime = ep.runtime || sh.runtime || imdbById.get(imdbId)?.runtimeMins || 0;
@@ -975,6 +977,7 @@ async function main() {
             existing.season = ep.season ?? existing.season;
             existing.episode = ep.number ?? existing.episode;
             existing.episodeCode = code;
+            existing.showImdbId = existing.showImdbId || showImdbId;
             existing.tmdbId = existing.tmdbId || showTmdbId;
             if (!existing.originalLanguage && sh.language) existing.originalLanguage = sh.language;
             if (!existing.originCountry?.length && sh.country) existing.originCountry = [sh.country.toUpperCase()];
@@ -987,6 +990,7 @@ async function main() {
             itemsByKey.set(key, {
               id: key,
               imdbId,
+              showImdbId,
               tmdbId: showTmdbId,
               title: `${sh.title}: ${ep.title}`,
               showTitle: sh.title,
@@ -1270,27 +1274,70 @@ async function main() {
     count: items.filter((i) => i.year && bucket.test(i.year)).length,
   }));
 
-  // Show rollups (for top shows by episode ratings)
+  // All-time IMDb series/miniseries rating lookup (matched by IMDb ID first, then title)
+  const allTimeSeriesRows = allImdbRows.filter((r) => r.type === 'show' || r.type === 'miniseries');
+  const allTimeSeriesById = new Map(allTimeSeriesRows.map((r) => [r.imdbId, r]));
+  const allTimeSeriesByTitle = new Map();
+  for (const r of allTimeSeriesRows) {
+    if (r.title) allTimeSeriesByTitle.set(r.title.toLowerCase(), r);
+    if (r.localTitle) allTimeSeriesByTitle.set(r.localTitle.toLowerCase(), r);
+  }
+
+  // Full 2026 TV shows rollup (merges Trakt/IMDb episodes with overall IMDb series ratings)
   const showRollupMap = new Map();
   for (const ep of episodes) {
     if (!ep.showTitle) continue;
-    const entry = showRollupMap.get(ep.showTitle) || {
+    const key = ep.showImdbId || `title:${ep.showTitle.toLowerCase()}`;
+    const entry = showRollupMap.get(key) || {
+      id: ep.showImdbId || key,
       showTitle: ep.showTitle,
+      imdbId: ep.showImdbId || null,
+      tmdbId: ep.tmdbId || null,
+      year: ep.year || null,
       episodeCount: 0,
       ratedCount: 0,
       ratingSum: 0,
       imdbSum: 0,
       imdbCount: 0,
       minutes: 0,
+      firstWatchedDate: ep.date || null,
+      lastWatchedDate: ep.date || null,
       bestEpisode: null,
       posterUrl: ep.posterUrl,
       backdropUrl: ep.backdropUrl,
-      genres: ep.genres,
+      genres: ep.genres || [],
+      originalLanguage: ep.originalLanguage || null,
+      isAnime: Boolean(ep.isAnime),
+      isTamil: Boolean(ep.isTamil),
+      episodesList: [],
     };
-    entry.episodeCount++;
-    entry.minutes += ep.runtimeMins || 0;
+    const plays = Math.max(1, ep.traktWatchedCount || 1);
+    entry.episodeCount += plays;
+    entry.minutes += (ep.runtimeMins || 0) * plays;
+    if (!entry.imdbId && ep.showImdbId) entry.imdbId = ep.showImdbId;
+    if (!entry.tmdbId && ep.tmdbId) entry.tmdbId = ep.tmdbId;
     if (!entry.posterUrl && ep.posterUrl) entry.posterUrl = ep.posterUrl;
     if (!entry.backdropUrl && ep.backdropUrl) entry.backdropUrl = ep.backdropUrl;
+    if (!entry.originalLanguage && ep.originalLanguage) entry.originalLanguage = ep.originalLanguage;
+    if (ep.isAnime) entry.isAnime = true;
+    if (ep.isTamil) entry.isTamil = true;
+    if (!entry.genres.length && ep.genres?.length) entry.genres = ep.genres;
+    if (ep.date) {
+      if (!entry.firstWatchedDate || ep.date < entry.firstWatchedDate) entry.firstWatchedDate = ep.date;
+      if (!entry.lastWatchedDate || ep.date > entry.lastWatchedDate) entry.lastWatchedDate = ep.date;
+    }
+    entry.episodesList.push({
+      id: ep.id,
+      title: ep.episodeTitle || ep.title,
+      episodeCode: ep.episodeCode || null,
+      season: ep.season ?? null,
+      episode: ep.episode ?? null,
+      date: ep.date || null,
+      yourRating: ep.yourRating || null,
+      imdbRating: ep.imdbRating ?? null,
+      runtimeMins: ep.runtimeMins || 0,
+      imdbUrl: ep.imdbUrl || null,
+    });
     if (ep.yourRating) {
       entry.ratedCount++;
       entry.ratingSum += ep.yourRating;
@@ -1302,6 +1349,7 @@ async function main() {
       ) {
         entry.bestEpisode = {
           title: ep.episodeTitle || ep.title,
+          episodeCode: ep.episodeCode || null,
           yourRating: ep.yourRating,
           imdbRating: ep.imdbRating,
           imdbUrl: ep.imdbUrl,
@@ -1312,21 +1360,112 @@ async function main() {
       entry.imdbCount++;
       entry.imdbSum += ep.imdbRating;
     }
-    showRollupMap.set(ep.showTitle, entry);
+    showRollupMap.set(key, entry);
   }
 
-  const topShows = [...showRollupMap.values()]
-    .map((s) => ({
-      showTitle: s.showTitle,
-      episodeCount: s.episodeCount,
-      avgRating: s.ratedCount > 0 ? round(s.ratingSum / s.ratedCount, 2) : null,
-      avgImdb: s.imdbCount > 0 ? round(s.imdbSum / s.imdbCount, 2) : null,
-      minutes: s.minutes,
-      bestEpisode: s.bestEpisode,
+  // Also include any 2026 series/miniseries ratings that didn't have individual episodes logged
+  for (const s of series) {
+    const existing =
+      (s.imdbId && showRollupMap.get(s.imdbId)) ||
+      [...showRollupMap.values()].find(
+        (e) => e.imdbId === s.imdbId || e.showTitle.toLowerCase() === s.title.toLowerCase()
+      );
+    if (existing) {
+      if (!existing.posterUrl && s.posterUrl) existing.posterUrl = s.posterUrl;
+      if (!existing.backdropUrl && s.backdropUrl) existing.backdropUrl = s.backdropUrl;
+      if (!existing.imdbId && s.imdbId) existing.imdbId = s.imdbId;
+      if (s.isAnime) existing.isAnime = true;
+      if (s.isTamil) existing.isTamil = true;
+      continue;
+    }
+    const key = s.imdbId || `title:${s.title.toLowerCase()}`;
+    showRollupMap.set(key, {
+      id: key,
+      showTitle: s.title,
+      imdbId: s.imdbId || null,
+      tmdbId: s.tmdbId || null,
+      year: s.year || null,
+      episodeCount: 0,
+      ratedCount: 0,
+      ratingSum: 0,
+      imdbSum: 0,
+      imdbCount: 0,
+      minutes: s.runtimeMins || 0,
+      firstWatchedDate: s.date || null,
+      lastWatchedDate: s.date || null,
+      bestEpisode: null,
       posterUrl: s.posterUrl,
       backdropUrl: s.backdropUrl,
-      genres: s.genres.slice(0, 3),
-    }))
+      genres: s.genres || [],
+      originalLanguage: s.originalLanguage || null,
+      isAnime: Boolean(s.isAnime),
+      isTamil: Boolean(s.isTamil),
+      episodesList: [],
+    });
+  }
+
+  const allShows = [...showRollupMap.values()]
+    .map((s) => {
+      const imdbSeries =
+        (s.imdbId && allTimeSeriesById.get(s.imdbId)) ||
+        allTimeSeriesByTitle.get(s.showTitle.toLowerCase()) ||
+        null;
+      const overallRating = imdbSeries?.yourRating || null;
+      const imdbShowRating = imdbSeries?.imdbRating ?? null;
+      const overallDelta =
+        overallRating != null && imdbShowRating != null
+          ? round(overallRating - imdbShowRating, 1)
+          : null;
+      const avgEpisodeRating = s.ratedCount > 0 ? round(s.ratingSum / s.ratedCount, 2) : null;
+      const avgEpisodeImdb = s.imdbCount > 0 ? round(s.imdbSum / s.imdbCount, 2) : null;
+      const finalImdbId = s.imdbId || imdbSeries?.imdbId || null;
+
+      return {
+        id: finalImdbId || s.id,
+        showTitle: s.showTitle,
+        imdbId: finalImdbId,
+        imdbUrl: finalImdbId ? `https://www.imdb.com/title/${finalImdbId}` : null,
+        tmdbId: s.tmdbId,
+        year: s.year || imdbSeries?.year || null,
+        overallRating,
+        overallRatedDate: imdbSeries?.dateRated || null,
+        imdbShowRating,
+        overallDelta,
+        episodeCount: s.episodeCount,
+        ratedEpisodeCount: s.ratedCount,
+        avgRating: avgEpisodeRating,
+        avgEpisodeRating,
+        avgImdb: avgEpisodeImdb,
+        minutes: s.minutes,
+        hours: round(s.minutes / 60, 1),
+        firstWatchedDate: s.firstWatchedDate,
+        lastWatchedDate: s.lastWatchedDate,
+        bestEpisode: s.bestEpisode,
+        posterUrl: s.posterUrl,
+        backdropUrl: s.backdropUrl,
+        genres: (s.genres.length ? s.genres : imdbSeries?.genres || []).slice(0, 4),
+        originalLanguage: s.originalLanguage,
+        isAnime: s.isAnime,
+        isTamil: s.isTamil,
+        episodes: s.episodesList.sort((a, b) => (b.date || '').localeCompare(a.date || '')),
+      };
+    })
+    .sort((a, b) => {
+      // Primary: overall IMDb series rating (rated shows first), then 2026 episode avg, then IMDb rating, then episodes watched
+      const aOverall = a.overallRating ?? -1;
+      const bOverall = b.overallRating ?? -1;
+      if (bOverall !== aOverall) return bOverall - aOverall;
+      const aEp = a.avgEpisodeRating ?? -1;
+      const bEp = b.avgEpisodeRating ?? -1;
+      if (bEp !== aEp) return bEp - aEp;
+      const aImdb = a.imdbShowRating ?? a.avgImdb ?? -1;
+      const bImdb = b.imdbShowRating ?? b.avgImdb ?? -1;
+      if (bImdb !== aImdb) return bImdb - aImdb;
+      return b.episodeCount - a.episodeCount;
+    });
+
+  const topShows = [...allShows]
+    .filter((s) => s.episodeCount > 0)
     .sort((a, b) => (b.avgRating || 0) - (a.avgRating || 0) || b.episodeCount - a.episodeCount);
 
   // Director stats (for movies)
@@ -1437,6 +1576,7 @@ async function main() {
       lowestRated,
       topDirectors,
     },
+    shows: allShows,
     traktInsights,
     items: items.sort((a, b) => (b.date || '').localeCompare(a.date || '') || byScoreDesc(a, b)),
   };
