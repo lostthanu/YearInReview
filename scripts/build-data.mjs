@@ -681,6 +681,13 @@ async function main() {
         totalMoviesWatched: watchEvents.filter((e) => e.type === 'movie').length,
         totalEpisodesWatched: watchEvents.filter((e) => e.type === 'episode').length,
         totalWatchMinutes,
+        totalWatchHours: round(totalWatchMinutes / 60, 1),
+        earliestWatchDate: watchEvents.length
+          ? watchEvents.reduce((min, e) => (e.date < min ? e.date : min), watchEvents[0].date)
+          : null,
+        latestWatchDate: watchEvents.length
+          ? watchEvents.reduce((max, e) => (e.date > max ? e.date : max), watchEvents[0].date)
+          : null,
         uniqueShowsWatched: showWatchMap.size,
         rewatchCount: [...rewatchItems.values()].reduce((s, r) => s + (r.count - 1), 0),
         topRewatches: [...rewatchItems.values()].sort((a, b) => b.count - a.count).slice(0, 5),
@@ -753,9 +760,12 @@ async function main() {
   const avgDelta =
     withImdb.length > 0 ? round(avgYourRating - avgImdbRating, 2) : 0;
 
-  const totalMinutes = traktInsights
-    ? traktInsights.totalWatchMinutes
-    : items.reduce((s, i) => s + (i.runtimeMins || 0), 0);
+  // Combine runtime across ALL 2026 items (IMDb + Trakt) so partial Trakt history doesn't drop earlier months.
+  // Multiply by traktWatchedCount so rewatches logged on Trakt are included without double-counting single watches.
+  const totalMinutes = items.reduce(
+    (s, i) => s + (i.runtimeMins || 0) * Math.max(1, i.traktWatchedCount || 1),
+    0
+  );
 
   // Monthly breakdown
   const monthly = MONTH_LABELS.map((label, idx) => {

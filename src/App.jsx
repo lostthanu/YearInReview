@@ -307,9 +307,13 @@ export default function App() {
           />
           <KpiCard
             icon={Clock}
-            label={traktInsights ? 'Trakt Watch Time' : 'IMDb Runtime'}
+            label="Total Screen Time"
             value={`${summary.totalHours}h`}
-            sub={`~${(summary.totalHours / 24).toFixed(1)} full days of screen time`}
+            sub={
+              traktInsights
+                ? `~${(summary.totalHours / 24).toFixed(1)} days · ${(traktInsights.totalWatchHours ?? (traktInsights.totalWatchMinutes / 60).toFixed(1))}h synced on Trakt`
+                : `~${(summary.totalHours / 24).toFixed(1)} full days of screen time`
+            }
             accent="orange"
           />
           <KpiCard
@@ -402,15 +406,25 @@ export default function App() {
             {/* Trakt-enriched or subtle status callout */}
             {traktInsights ? (
               <section className="glass-card rounded-2xl p-6 space-y-4">
-                <h3 className="font-display font-bold text-xl text-white flex items-center gap-2">
-                  <Calendar className="w-5 h-5 text-cinemaOrange-400" />
-                  Trakt Watch Insights
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-display font-bold text-xl text-white flex items-center gap-2">
+                    <Calendar className="w-5 h-5 text-cinemaOrange-400" />
+                    Trakt Watch Insights
+                  </h3>
+                  {traktInsights.earliestWatchDate && (
+                    <span className="text-xs text-zinc-400">
+                      Trakt history: {traktInsights.earliestWatchDate} → {traktInsights.latestWatchDate}
+                    </span>
+                  )}
+                </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
                   <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
-                    <div className="text-xs text-zinc-400">Total Plays</div>
+                    <div className="text-xs text-zinc-400">Trakt Plays</div>
                     <div className="font-display font-bold text-xl text-white mt-0.5 tabular-nums">
-                      {traktInsights.totalPlays}
+                      {traktInsights.totalPlays}{' '}
+                      <span className="text-xs font-normal text-zinc-400">
+                        ({traktInsights.totalWatchHours ?? (traktInsights.totalWatchMinutes / 60).toFixed(1)}h)
+                      </span>
                     </div>
                   </div>
                   <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
