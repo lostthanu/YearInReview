@@ -65,7 +65,7 @@ export default function ActivityHeatmap({ year, heatmap, longestStreak, streakRa
             {year} Activity Heatmap
           </h3>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Every day you rated or watched a movie or episode across the year
+            Every day you watched or rated a movie or episode in {year}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs">

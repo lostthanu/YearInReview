@@ -13,8 +13,10 @@ import {
   AlertTriangle,
   ExternalLink,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
-import { posterGradient } from '../utils/format.js';
+import { formatDate, posterGradient } from '../utils/format.js';
 
 const CATEGORY_META = {
   games: { icon: Gamepad2, color: '#4ADE80', label: 'Best Games' },
@@ -386,24 +388,55 @@ export default function BestByYearView({ bestData }) {
         <>
           {/* Year Selector Strip */}
           <div className="glass-card rounded-2xl p-3.5 sm:p-4 space-y-3">
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-              {years.map((yr) => {
-                const active = yr.year === activeYearData?.year;
+            <div className="flex items-center gap-2">
+              {(() => {
+                const idx = years.findIndex((y) => y.year === activeYearData?.year);
+                const newerYear = idx > 0 ? years[idx - 1]?.year : null;
+                const olderYear = idx >= 0 && idx < years.length - 1 ? years[idx + 1]?.year : null;
                 return (
-                  <button
-                    key={yr.year}
-                    type="button"
-                    onClick={() => setSelectedYear(yr.year)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold tabular-nums transition shrink-0 border ${
-                      active
-                        ? 'bg-gradient-gold text-[#1C1304] border-amber-200/70 shadow-[0_0_20px_-4px_rgba(245,158,11,0.6)]'
-                        : 'bg-white/[0.04] border-white/10 text-zinc-300 hover:text-white hover:border-amber-400/40'
-                    }`}
-                  >
-                    {yr.year}
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      disabled={!newerYear}
+                      onClick={() => newerYear && setSelectedYear(newerYear)}
+                      aria-label="Newer year"
+                      title={newerYear ? `Go to ${newerYear}` : 'Latest year'}
+                      className="p-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-zinc-300 hover:text-white hover:border-amber-400/40 disabled:opacity-30 disabled:pointer-events-none shrink-0 transition"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1">
+                      {years.map((yr) => {
+                        const active = yr.year === activeYearData?.year;
+                        return (
+                          <button
+                            key={yr.year}
+                            type="button"
+                            onClick={() => setSelectedYear(yr.year)}
+                            className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold tabular-nums transition shrink-0 border ${
+                              active
+                                ? 'bg-gradient-gold text-[#1C1304] border-amber-200/70 shadow-[0_0_20px_-4px_rgba(245,158,11,0.6)]'
+                                : 'bg-white/[0.04] border-white/10 text-zinc-300 hover:text-white hover:border-amber-400/40'
+                            }`}
+                          >
+                            {yr.year}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!olderYear}
+                      onClick={() => olderYear && setSelectedYear(olderYear)}
+                      aria-label="Older year"
+                      title={olderYear ? `Go to ${olderYear}` : 'Earliest year'}
+                      className="p-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-zinc-300 hover:text-white hover:border-amber-400/40 disabled:opacity-30 disabled:pointer-events-none shrink-0 transition"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </>
                 );
-              })}
+              })()}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.07] text-xs">
@@ -433,7 +466,7 @@ export default function BestByYearView({ bestData }) {
               {activeYearData?.postedDate && (
                 <span className="inline-flex items-center gap-1 text-zinc-400">
                   <Calendar className="w-3.5 h-3.5 text-amber-300" />
-                  Blog posted {activeYearData.postedDate}
+                  Posted {formatDate(activeYearData.postedDate)}
                 </span>
               )}
             </div>

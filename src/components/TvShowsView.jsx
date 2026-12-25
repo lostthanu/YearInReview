@@ -13,7 +13,7 @@ import {
   Award,
   Flame,
 } from 'lucide-react';
-import { formatDate, formatDelta, formatRuntime, posterGradient } from '../utils/format.js';
+import { formatDate, formatDelta, formatRuntime, formatShortDate, posterGradient } from '../utils/format.js';
 
 function ShowDetailModal({ show, onClose }) {
   useEffect(() => {
@@ -149,7 +149,7 @@ function ShowDetailModal({ show, onClose }) {
                 </span>
                 {show.firstWatchedDate && (
                   <span className="text-zinc-500">
-                    {show.firstWatchedDate} → {show.lastWatchedDate}
+                    {formatShortDate(show.firstWatchedDate)} – {formatShortDate(show.lastWatchedDate)}
                   </span>
                 )}
               </div>
@@ -166,7 +166,19 @@ function ShowDetailModal({ show, onClose }) {
                             {ep.episodeCode}
                           </span>
                         )}
-                        <span className="font-medium text-zinc-100 truncate">{ep.title}</span>
+                        {ep.imdbUrl ? (
+                          <a
+                            href={ep.imdbUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-medium text-zinc-100 hover:text-orange-300 transition truncate inline-flex items-center gap-1"
+                          >
+                            <span className="truncate">{ep.title}</span>
+                            <ExternalLink className="w-2.5 h-2.5 opacity-50 shrink-0" />
+                          </a>
+                        ) : (
+                          <span className="font-medium text-zinc-100 truncate">{ep.title}</span>
+                        )}
                       </div>
                       {ep.date && (
                         <div className="text-[11px] text-zinc-500 mt-0.5">{formatDate(ep.date)}</div>

@@ -277,7 +277,7 @@ export default function AnalyticsSection({ data, onSelectItem }) {
                 <Layers className="w-5 h-5 text-cinemaViolet-400" />
                 Top Genres
               </h3>
-              <p className="text-xs text-zinc-400 mt-0.5">Translated from IMDb tags</p>
+              <p className="text-xs text-zinc-400 mt-0.5">Most watched &amp; highest-rated genres</p>
             </div>
             <div className="inline-flex rounded-full p-0.5 bg-white/5 border border-white/10 text-[11px]">
               <button

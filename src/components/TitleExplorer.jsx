@@ -6,6 +6,7 @@ import { formatDate, formatDelta, formatRuntime, typeLabel } from '../utils/form
 export default function TitleExplorer({ items, genres, onSelectItem }) {
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
+  const [categoryFilter, setCategoryFilter] = useState('all'); // 'all' | 'anime' | 'tamil'
   const [genreFilter, setGenreFilter] = useState('all');
   const [minRating, setMinRating] = useState(0);
   const [sortBy, setSortBy] = useState('date_desc');
@@ -20,7 +21,10 @@ export default function TitleExplorer({ items, genres, onSelectItem }) {
           if (typeFilter === 'episode' && item.type !== 'episode') return false;
           if (typeFilter === 'show' && item.type !== 'show' && item.type !== 'miniseries') return false;
         }
+        if (categoryFilter === 'anime' && !item.isAnime) return false;
+        if (categoryFilter === 'tamil' && !item.isTamil) return false;
         if (genreFilter !== 'all' && !item.genres?.includes(genreFilter)) return false;
+        if (minRating === -1 && !(item.yourRating > 0)) return false;
         if (minRating > 0 && (item.yourRating || 0) < minRating) return false;
         if (q) {
           const hay = [item.title, item.showTitle, item.episodeTitle, ...(item.directors || []), ...(item.genres || [])]
@@ -32,6 +36,8 @@ export default function TitleExplorer({ items, genres, onSelectItem }) {
         return true;
       })
       .sort((a, b) => {
+        const dateA = (a.lastWatchedAt || a.date || '').slice(0, 10);
+        const dateB = (b.lastWatchedAt || b.date || '').slice(0, 10);
         switch (sortBy) {
           case 'rating_desc':
             return (b.yourRating || 0) - (a.yourRating || 0) || (b.imdbRating || 0) - (a.imdbRating || 0);
@@ -44,13 +50,13 @@ export default function TitleExplorer({ items, genres, onSelectItem }) {
           case 'runtime_desc':
             return (b.runtimeMins || 0) - (a.runtimeMins || 0);
           case 'date_asc':
-            return (a.date || '').localeCompare(b.date || '');
+            return dateA.localeCompare(dateB);
           case 'date_desc':
           default:
-            return (b.date || '').localeCompare(a.date || '');
+            return dateB.localeCompare(dateA);
         }
       });
-  }, [items, query, typeFilter, genreFilter, minRating, sortBy]);
+  }, [items, query, typeFilter, categoryFilter, genreFilter, minRating, sortBy]);
 
   return (
     <div className="space-y-5">
@@ -109,6 +115,16 @@ export default function TitleExplorer({ items, genres, onSelectItem }) {
           </select>
 
           <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="px-3 py-1.5 rounded-lg bg-obsidian-850 border border-white/10 text-zinc-200 focus:outline-none focus:border-cinemaViolet-400"
+          >
+            <option value="all">All Categories</option>
+            <option value="anime">Anime Only</option>
+            <option value="tamil">Tamil Only</option>
+          </select>
+
+          <select
             value={genreFilter}
             onChange={(e) => setGenreFilter(e.target.value)}
             className="px-3 py-1.5 rounded-lg bg-obsidian-850 border border-white/10 text-zinc-200 focus:outline-none focus:border-cinemaViolet-400"
@@ -127,6 +143,7 @@ export default function TitleExplorer({ items, genres, onSelectItem }) {
             className="px-3 py-1.5 rounded-lg bg-obsidian-850 border border-white/10 text-zinc-200 focus:outline-none focus:border-cinemaViolet-400"
           >
             <option value={0}>Any Rating</option>
+            <option value={-1}>Rated Only</option>
             <option value={10}>10 only</option>
             <option value={9}>9+ Stars</option>
             <option value={8}>8+ Stars</option>
@@ -138,8 +155,8 @@ export default function TitleExplorer({ items, genres, onSelectItem }) {
             onChange={(e) => setSortBy(e.target.value)}
             className="px-3 py-1.5 rounded-lg bg-obsidian-850 border border-white/10 text-zinc-200 focus:outline-none focus:border-cinemaOrange-400"
           >
-            <option value="date_desc">Sort: Newest Logged</option>
-            <option value="date_asc">Sort: Oldest Logged</option>
+            <option value="date_desc">Sort: Newest Watched</option>
+            <option value="date_asc">Sort: Oldest Watched</option>
             <option value="rating_desc">Sort: Highest Rated</option>
             <option value="rating_asc">Sort: Lowest Rated</option>
             <option value="imdb_desc">Sort: Highest IMDb</option>
@@ -176,7 +193,7 @@ export default function TitleExplorer({ items, genres, onSelectItem }) {
                   <th className="py-3 px-3">IMDb</th>
                   <th className="py-3 px-3">Diff</th>
                   <th className="py-3 px-3 hidden sm:table-cell">Runtime</th>
-                  <th className="py-3 px-4 hidden md:table-cell">Logged</th>
+                  <th className="py-3 px-4 hidden md:table-cell">Watched</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
@@ -232,7 +249,7 @@ export default function TitleExplorer({ items, genres, onSelectItem }) {
                       {formatRuntime(item.runtimeMins)}
                     </td>
                     <td className="py-3 px-4 text-zinc-400 hidden md:table-cell whitespace-nowrap">
-                      {formatDate(item.date)}
+                      {formatDate((item.lastWatchedAt || item.date || '').slice(0, 10))}
                     </td>
                   </tr>
                 ))}

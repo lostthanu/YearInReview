@@ -202,6 +202,14 @@
     background: linear-gradient(140deg, #fed7aa 0%, #d97706 36%, #7c2d12 70%, #fb923c 100%);
     box-shadow: 0 0 28px -6px rgba(217, 119, 6, 0.45), 0 12px 28px -12px rgba(0, 0, 0, 0.7);
   }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
 
 /* Recharts tooltip polish */

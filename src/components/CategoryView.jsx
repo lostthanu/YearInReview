@@ -95,6 +95,38 @@ function round(num, digits = 2) {
   return Math.round(num * f) / f;
 }
 
+function CategoryScatterTooltip({ active, payload, tooltipStyle, primaryColor }) {
+  if (!active || !payload?.length) return null;
+  const item = payload[0].payload;
+  const display =
+    item.type === 'episode' && item.episodeTitle ? `${item.showTitle}: ${item.episodeTitle}` : item.title;
+  return (
+    <div style={tooltipStyle} className="max-w-[230px]">
+      <div className="font-display font-bold text-white leading-snug">{display}</div>
+      <div className="text-[11px] text-zinc-400 mb-1.5">
+        {item.type === 'episode' ? 'TV Episode' : item.type === 'movie' ? 'Movie' : 'TV Series'}
+        {item.year ? ` · ${item.year}` : ''}
+      </div>
+      <div className="flex items-center justify-between gap-4">
+        <span style={{ color: primaryColor }}>Your Rating</span>
+        <span className="font-bold tabular-nums">{item.yourRating}/10</span>
+      </div>
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-amber-300">IMDb Avg</span>
+        <span className="font-bold tabular-nums">{item.imdbRating?.toFixed(1)}</span>
+      </div>
+      {item.delta != null && (
+        <div className="flex items-center justify-between gap-4 pt-1 mt-1 border-t border-white/10">
+          <span className="text-zinc-400">Diff</span>
+          <span className="font-bold tabular-nums text-white">
+            {item.delta > 0 ? `+${item.delta.toFixed(1)}` : item.delta.toFixed(1)}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function CategoryView({ mode, year, items, tmdbEnabled, onSelectItem }) {
   const isAnime = mode === 'anime';
   const pal = PALETTES[isAnime ? 'anime' : 'tamil'];
@@ -295,12 +327,15 @@ export default function CategoryView({ mode, year, items, tmdbEnabled, onSelectI
   const filteredCatalog = useMemo(() => {
     return stats.subset
       .filter((item) => {
+        if (catalogFilter === 'rated') return item.yourRating > 0;
         if (catalogFilter === 'movie') return item.type === 'movie' || item.type === 'tv_movie';
         if (catalogFilter === 'episode') return item.type === 'episode';
         if (catalogFilter === 'show') return item.type === 'show' || item.type === 'miniseries';
         return true;
       })
       .sort((a, b) => {
+        const dA = (a.lastWatchedAt || a.date || '').slice(0, 10);
+        const dB = (b.lastWatchedAt || b.date || '').slice(0, 10);
         switch (catalogSort) {
           case 'rating_asc':
             return (a.yourRating || 99) - (b.yourRating || 99);
@@ -309,7 +344,7 @@ export default function CategoryView({ mode, year, items, tmdbEnabled, onSelectI
           case 'delta_desc':
             return (b.delta ?? -99) - (a.delta ?? -99);
           case 'date_desc':
-            return (b.date || '').localeCompare(a.date || '');
+            return dB.localeCompare(dA);
           case 'runtime_desc':
             return (b.runtimeMins || 0) - (a.runtimeMins || 0);
           case 'rating_desc':
@@ -322,8 +357,8 @@ export default function CategoryView({ mode, year, items, tmdbEnabled, onSelectI
   const AccentIcon = isAnime ? Sparkles : Clapperboard;
   const titleText = isAnime ? `Anime ${year}` : `Tamil Cinema & TV ${year}`;
   const subtitleText = isAnime
-    ? 'Japanese animation series, episodes, and films — classified via TMDB language & Animation genre.'
-    : 'Tamil-language movies and shows watched & rated in 2026 — classified via TMDB original language.';
+    ? `Every Japanese anime series and episode watched and rated in ${year}.`
+    : `Every Tamil movie and TV show watched and rated in ${year}.`;
 
   if (stats.subset.length === 0) {
     return (
@@ -371,7 +406,7 @@ export default function CategoryView({ mode, year, items, tmdbEnabled, onSelectI
               }}
             >
               <AccentIcon className="w-3.5 h-3.5" />
-              {isAnime ? 'Sakura & Indigo · Japanese Animation' : 'Kollywood & Tamil TV'}
+              {isAnime ? 'Japanese Animation' : 'Kollywood & Tamil TV'}
             </span>
             <h1 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl">
               <span className={pal.titleGradient}>{titleText}</span>
@@ -387,7 +422,7 @@ export default function CategoryView({ mode, year, items, tmdbEnabled, onSelectI
               style={{ backgroundColor: pal.bg, borderColor: 'rgba(255,255,255,0.08)' }}
             >
               <div className="text-[11px] uppercase tracking-wider" style={{ color: pal.muted }}>
-                Titles Logged
+                {isAnime ? 'Anime Watched' : 'Tamil Watched'}
               </div>
               <div className="font-display font-extrabold text-2xl tabular-nums mt-0.5" style={{ color: pal.text }}>
                 {stats.subset.length}
@@ -776,9 +811,8 @@ export default function CategoryView({ mode, year, items, tmdbEnabled, onSelectI
                 />
                 <ZAxis range={[75, 110]} />
                 <Tooltip
-                  contentStyle={pal.tooltip}
-                  formatter={(value, name) => [value, name === 'yourRating' ? 'Your Score' : 'IMDb']}
-                  labelFormatter={(_, payload) => payload?.[0]?.payload?.title || ''}
+                  content={<CategoryScatterTooltip tooltipStyle={pal.tooltip} primaryColor={pal.primary} />}
+                  cursor={{ strokeDasharray: '3 3', stroke: 'rgba(255,255,255,0.2)' }}
                 />
                 <ReferenceLine
                   segment={[{ x: 3, y: 3 }, { x: 10, y: 10 }]}
@@ -945,6 +979,7 @@ export default function CategoryView({ mode, year, items, tmdbEnabled, onSelectI
               style={{ backgroundColor: pal.card, borderColor: 'rgba(255,255,255,0.12)', color: pal.text }}
             >
               <option value="all">All Formats</option>
+              <option value="rated">Rated Only</option>
               <option value="movie">Movies</option>
               <option value="episode">Episodes</option>
               <option value="show">Series</option>
@@ -960,7 +995,7 @@ export default function CategoryView({ mode, year, items, tmdbEnabled, onSelectI
               <option value="imdb_desc">Sort: Highest IMDb</option>
               <option value="delta_desc">Sort: Biggest Gem vs IMDb</option>
               <option value="runtime_desc">Sort: Longest Runtime</option>
-              <option value="date_desc">Sort: Newest Logged</option>
+              <option value="date_desc">Sort: Newest Watched</option>
             </select>
           </div>
         </div>

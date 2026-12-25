@@ -320,7 +320,7 @@ function GameDetailModal({ game, year, onClose }) {
                 </span>
                 {game.firstUnlockDate && (
                   <span className="text-zinc-500">
-                    {game.firstUnlockDate} → {game.lastUnlockDate}
+                    {formatShortDate(game.firstUnlockDate)} – {formatShortDate(game.lastUnlockDate)}
                   </span>
                 )}
               </div>
@@ -378,6 +378,7 @@ export default function XboxView({ xboxData, year }) {
   const [filterMode, setFilterMode] = useState('all'); // 'all' | 'completed' | 'unlocks' | 'inprogress'
   const [sortBy, setSortBy] = useState('year_gs_desc');
   const [viewMode, setViewMode] = useState('grid');
+  const [achShowcaseMode, setAchShowcaseMode] = useState('rarest'); // 'rarest' | 'top_gs'
   const [selectedGame, setSelectedGame] = useState(null);
 
   const games = xboxData?.games || [];
@@ -423,8 +424,22 @@ export default function XboxView({ xboxData, year }) {
     );
   }
 
-  const { profile, summary, monthly, dayOfWeek, heatmap, platforms, bestDays, completedGames, rarestAchievements } =
-    xboxData;
+  const {
+    profile,
+    summary,
+    monthly,
+    dayOfWeek,
+    heatmap,
+    platforms,
+    bestDays,
+    completedGames,
+    rarestAchievements,
+    topGamerscoreAchievements = [],
+  } = xboxData;
+  const showcaseAchievements =
+    achShowcaseMode === 'top_gs' && topGamerscoreAchievements.length > 0
+      ? topGamerscoreAchievements
+      : rarestAchievements;
 
   return (
     <div className="space-y-8 text-[#F8FAFC]">
@@ -787,20 +802,56 @@ export default function XboxView({ xboxData, year }) {
         </div>
       </section>
 
-      {/* Rarest Achievements (Diamonds) */}
-      {rarestAchievements?.length > 0 && (
+      {/* Rarest Achievements / Highest Gamerscore Showcase */}
+      {showcaseAchievements?.length > 0 && (
         <section className="space-y-4">
-          <div>
-            <h2 className="font-display font-bold text-2xl sm:text-3xl text-white flex items-center gap-2.5">
-              <Gem className="w-6 h-6 text-amber-300" />
-              Rarest Achievements Unlocked
-            </h2>
-            <p className="text-sm text-zinc-400 mt-1">
-              Your hardest-to-earn diamonds of {year}, ranked by global player unlock percentage
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display font-bold text-2xl sm:text-3xl text-white flex items-center gap-2.5">
+                {achShowcaseMode === 'top_gs' ? (
+                  <Trophy className="w-6 h-6 text-[#4ADE80]" />
+                ) : (
+                  <Gem className="w-6 h-6 text-amber-300" />
+                )}
+                {achShowcaseMode === 'top_gs'
+                  ? 'Biggest Gamerscore Achievements'
+                  : 'Rarest Achievements Unlocked'}
+              </h2>
+              <p className="text-sm text-zinc-400 mt-1">
+                {achShowcaseMode === 'top_gs'
+                  ? `Your highest-value single achievements earned in ${year}`
+                  : `Your hardest-to-earn diamonds of ${year}, ranked by global player unlock percentage`}
+              </p>
+            </div>
+            {topGamerscoreAchievements.length > 0 && (
+              <div className="inline-flex rounded-full p-0.5 bg-white/[0.05] border border-white/10 text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setAchShowcaseMode('rarest')}
+                  className={`px-3 py-1.5 rounded-full transition ${
+                    achShowcaseMode === 'rarest'
+                      ? 'bg-amber-400 text-[#1C1304] font-bold'
+                      : 'text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  Rarest Diamonds
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAchShowcaseMode('top_gs')}
+                  className={`px-3 py-1.5 rounded-full transition ${
+                    achShowcaseMode === 'top_gs'
+                      ? 'bg-gradient-xbox text-white font-bold'
+                      : 'text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  Highest GS (+G)
+                </button>
+              </div>
+            )}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {rarestAchievements.slice(0, 9).map((ach, idx) => (
+            {showcaseAchievements.slice(0, 9).map((ach, idx) => (
               <div
                 key={ach.id}
                 className="glass-card glass-card-hover rounded-2xl p-4 flex items-start gap-3.5 border border-amber-400/20"
