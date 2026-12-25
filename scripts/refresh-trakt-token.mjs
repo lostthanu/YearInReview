@@ -1,14 +1,14 @@
 /**
  * Automatically refreshes a Trakt OAuth access token using TRAKT_REFRESH_TOKEN
- * and immediately rotates the saved TRAKT_REFRESH_TOKEN secret (in GitHub Actions
- * via `gh secret set`, or locally in `.env`).
+ * (supports PKCE apps with NO client_secret, as well as legacy apps with TRAKT_CLIENT_SECRET)
+ * and immediately rotates TRAKT_REFRESH_TOKEN back into GitHub Actions secrets.
  *
  * Required env vars for refresh:
  *   TRAKT_CLIENT_ID
- *   TRAKT_CLIENT_SECRET
  *   TRAKT_REFRESH_TOKEN
  *
  * Optional env vars:
+ *   TRAKT_CLIENT_SECRET (omit for PKCE apps)
  *   TRAKT_REDIRECT_URI  (defaults to urn:ietf:wg:oauth:2.0:oob, retries without if rejected)
  *   GH_SECRETS_TOKEN    (Fine-grained GitHub PAT with Actions Secrets Read & Write on this repo)
  */
@@ -53,14 +53,16 @@ async function requestRefresh(includeRedirectUri) {
   const payload = {
     refresh_token: REFRESH_TOKEN,
     client_id: CLIENT_ID,
-    client_secret: CLIENT_SECRET,
     grant_type: 'refresh_token',
   };
+  if (CLIENT_SECRET) {
+    payload.client_secret = CLIENT_SECRET;
+  }
   if (includeRedirectUri && REDIRECT_URI) {
     payload.redirect_uri = REDIRECT_URI;
   }
 
-  const res = await fetch('https://api.trakt.tv/oauth/token', {
+  const res = await fetch('https://auth.trakt.tv/oauth/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -91,9 +93,9 @@ function updateLocalEnv(updates) {
 }
 
 async function main() {
-  if (!REFRESH_TOKEN || !CLIENT_ID || !CLIENT_SECRET) {
+  if (!REFRESH_TOKEN || !CLIENT_ID) {
     console.log(
-      '[Trakt OAuth] TRAKT_REFRESH_TOKEN / TRAKT_CLIENT_SECRET not configured — skipping token refresh.'
+      '[Trakt OAuth] TRAKT_REFRESH_TOKEN not configured — skipping token refresh.'
     );
     return;
   }
@@ -105,7 +107,9 @@ async function main() {
     return;
   }
 
-  console.log('[Trakt OAuth] Refreshing access token...');
+  console.log(
+    `[Trakt OAuth] Refreshing access token (${CLIENT_SECRET ? 'confidential' : 'PKCE public'} app)...`
+  );
   let result = await requestRefresh(true);
   if (!result.ok && result.status === 400) {
     console.log('[Trakt OAuth] Retrying refresh without redirect_uri...');
@@ -117,7 +121,7 @@ async function main() {
       `[Trakt OAuth] Refresh failed (HTTP ${result.status}): ${result.json?.error_description || result.json?.error || result.text}`
     );
     console.error(
-      '[Trakt OAuth] Re-run `node scripts/trakt-auth.mjs` locally and update TRAKT_REFRESH_TOKEN in GitHub Secrets.'
+      '[Trakt OAuth] Check that TRAKT_REDIRECT_URI matches your Trakt app, or re-run `node scripts/trakt-auth.mjs` locally and update TRAKT_REFRESH_TOKEN in GitHub Secrets.'
     );
     process.exit(1);
   }
@@ -134,29 +138,23 @@ async function main() {
   // 1. Immediately persist the rotated single-use refresh token BEFORE anything else runs
   if (IS_GITHUB_ACTIONS) {
     if (newRefreshToken) {
-      if (GH_SECRETS_TOKEN) {
-        try {
-          const ghArgs = ['secret', 'set', 'TRAKT_REFRESH_TOKEN'];
-          if (process.env.GITHUB_REPOSITORY) {
-            ghArgs.push('--repo', process.env.GITHUB_REPOSITORY);
-          }
-          execFileSync('gh', ghArgs, {
-            input: newRefreshToken,
-            stdio: ['pipe', 'inherit', 'inherit'],
-            env: { ...process.env, GH_TOKEN: GH_SECRETS_TOKEN },
-          });
-          console.log('[Trakt OAuth] Rotated TRAKT_REFRESH_TOKEN saved back to GitHub Actions secrets.');
-        } catch (err) {
-          console.error('[Trakt OAuth] Failed to rotate TRAKT_REFRESH_TOKEN in GitHub Secrets:', err.message);
-          console.error(
-            '[Trakt OAuth] Check that GH_SECRETS_TOKEN is a fine-grained PAT with Actions Secrets Read & Write permission.'
-          );
-          process.exit(1);
+      try {
+        const ghArgs = ['secret', 'set', 'TRAKT_REFRESH_TOKEN'];
+        if (process.env.GITHUB_REPOSITORY) {
+          ghArgs.push('--repo', process.env.GITHUB_REPOSITORY);
         }
-      } else {
-        console.warn(
-          '[Trakt OAuth] WARNING: GH_SECRETS_TOKEN is not set! Trakt rotated your refresh token, so the next run will fail unless GH_SECRETS_TOKEN is configured.'
+        execFileSync('gh', ghArgs, {
+          input: newRefreshToken,
+          stdio: ['pipe', 'inherit', 'inherit'],
+          env: { ...process.env, GH_TOKEN: GH_SECRETS_TOKEN },
+        });
+        console.log('[Trakt OAuth] Rotated TRAKT_REFRESH_TOKEN saved back to GitHub Actions secrets.');
+      } catch (err) {
+        console.error('[Trakt OAuth] Failed to rotate TRAKT_REFRESH_TOKEN in GitHub Secrets:', err.message);
+        console.error(
+          '[Trakt OAuth] Check that GH_SECRETS_TOKEN is a fine-grained PAT with Actions Secrets Read & Write permission.'
         );
+        process.exit(1);
       }
     }
 

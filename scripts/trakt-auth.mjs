@@ -1,14 +1,17 @@
 /**
- * One-time helper to authorize your Trakt account via Trakt's official Device OAuth flow
- * and obtain a TRAKT_REFRESH_TOKEN for automatic GitHub Actions updates.
+ * One-time helper to authorize your Trakt account using OAuth 2.0 + PKCE
+ * (no client_secret required) and print TRAKT_REFRESH_TOKEN for GitHub Actions.
  *
  * Usage:
  *   node scripts/trakt-auth.mjs
  *
- * Paste the printed TRAKT_REFRESH_TOKEN into GitHub -> Settings -> Secrets -> Actions.
- * The GitHub Actions workflow will automatically exchange & rotate it on every run.
+ * Works with any Redirect URI configured on your Trakt app:
+ * - http://localhost:<port>/... or http://127.0.0.1:<port>/... (auto-catches callback!)
+ * - urn:ietf:wg:oauth:2.0:oob or any https://... URL (paste the code or redirected URL)
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
@@ -31,87 +34,178 @@ function loadEnv() {
   }
 }
 
+function base64url(buf) {
+  return buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function extractCode(userInput) {
+  const trimmed = userInput.trim();
+  if (trimmed.includes('code=')) {
+    try {
+      const parsed = new URL(trimmed);
+      const c = parsed.searchParams.get('code');
+      if (c) return c.trim();
+    } catch {
+      const m = trimmed.match(/[?&]code=([^&\s]+)/);
+      if (m) return decodeURIComponent(m[1]).trim();
+    }
+  }
+  return trimmed;
+}
+
+function waitForLocalCallback(redirectUri) {
+  let parsed;
+  try {
+    parsed = new URL(redirectUri);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(parsed.hostname)) {
+    return null;
+  }
+  const port = Number(parsed.port || 80);
+  const expectedPath = parsed.pathname || '/';
+
+  return new Promise((resolve, reject) => {
+    const server = http.createServer((req, res) => {
+      try {
+        const reqUrl = new URL(req.url, `http://${parsed.host}`);
+        if (reqUrl.pathname !== expectedPath) {
+          res.writeHead(404);
+          res.end('Not found');
+          return;
+        }
+        const code = reqUrl.searchParams.get('code');
+        const err = reqUrl.searchParams.get('error');
+        if (err) {
+          res.writeHead(400, { 'Content-Type': 'text/html' });
+          res.end(`<h2>Trakt authorization failed: ${err}</h2>`);
+          server.close();
+          reject(new Error(`Trakt authorization error: ${err}`));
+          return;
+        }
+        if (code) {
+          res.writeHead(200, { 'Content-Type': 'text/html' });
+          res.end('<h2>Trakt authorized! You can close this tab and return to your terminal.</h2>');
+          server.close();
+          resolve(code);
+          return;
+        }
+        res.writeHead(400);
+        res.end('Missing code parameter.');
+      } catch (e) {
+        server.close();
+        reject(e);
+      }
+    });
+    server.on('error', (err) => reject(err));
+    server.listen(port, parsed.hostname);
+  });
+}
+
 loadEnv();
 
 async function main() {
   const rl = readline.createInterface({ input, output });
   let clientId = (process.env.TRAKT_CLIENT_ID || '').trim();
-  let clientSecret = (process.env.TRAKT_CLIENT_SECRET || '').trim();
+  let redirectUri = (process.env.TRAKT_REDIRECT_URI || '').trim();
 
-  if (!clientId) clientId = (await rl.question('Enter TRAKT_CLIENT_ID: ')).trim();
-  if (!clientSecret) clientSecret = (await rl.question('Enter TRAKT_CLIENT_SECRET: ')).trim();
-  rl.close();
+  if (!clientId) {
+    clientId = (await rl.question('Enter TRAKT_CLIENT_ID: ')).trim();
+  }
+  if (!redirectUri) {
+    const ans = (
+      await rl.question(
+        'Enter Redirect URI from your Trakt app (press Enter for urn:ietf:wg:oauth:2.0:oob): '
+      )
+    ).trim();
+    redirectUri = ans || 'urn:ietf:wg:oauth:2.0:oob';
+  }
 
-  if (!clientId || !clientSecret) {
-    console.error('Both TRAKT_CLIENT_ID and TRAKT_CLIENT_SECRET are required.');
+  if (!clientId) {
+    rl.close();
+    console.error('TRAKT_CLIENT_ID is required.');
     process.exit(1);
   }
 
-  const codeRes = await fetch('https://api.trakt.tv/oauth/device/code', {
+  const codeVerifier = base64url(crypto.randomBytes(64));
+  const codeChallenge = base64url(crypto.createHash('sha256').update(codeVerifier).digest());
+
+  const authUrl = new URL('https://auth.trakt.tv/oauth/authorize');
+  authUrl.searchParams.set('response_type', 'code');
+  authUrl.searchParams.set('client_id', clientId);
+  authUrl.searchParams.set('redirect_uri', redirectUri);
+  authUrl.searchParams.set('code_challenge', codeChallenge);
+  authUrl.searchParams.set('code_challenge_method', 'S256');
+
+  let callbackPromise = null;
+  try {
+    callbackPromise = waitForLocalCallback(redirectUri);
+  } catch {
+    callbackPromise = null;
+  }
+
+  console.log('\n====================================================================');
+  console.log('1. Open this URL in your browser and click YES to authorize:');
+  console.log(`\n${authUrl.toString()}\n`);
+  console.log('====================================================================\n');
+
+  let code = '';
+  if (callbackPromise) {
+    console.log(`Listening on ${redirectUri} for Trakt callback...`);
+    rl.close();
+    code = await callbackPromise;
+  } else {
+    const pasted = await rl.question(
+      '2. Paste the authorization code (or the full redirected URL containing ?code=...): '
+    );
+    rl.close();
+    code = extractCode(pasted);
+  }
+
+  if (!code) {
+    console.error('No authorization code received.');
+    process.exit(1);
+  }
+
+  const tokenRes = await fetch('https://auth.trakt.tv/oauth/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ client_id: clientId }),
+    body: JSON.stringify({
+      code,
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      grant_type: 'authorization_code',
+      code_verifier: codeVerifier,
+    }),
   });
-  if (!codeRes.ok) {
-    console.error(`Failed to get device code: HTTP ${codeRes.status}`);
-    process.exit(1);
+
+  const text = await tokenRes.text();
+  let tok = null;
+  try {
+    tok = JSON.parse(text);
+  } catch {
+    // non-JSON
   }
-  const device = await codeRes.json();
 
-  console.log('\n================================================');
-  console.log(`1. Open:  ${device.verification_url}`);
-  console.log(`2. Enter: ${device.user_code}`);
-  console.log('================================================\n');
-  console.log('Waiting for authorization...');
-
-  const intervalMs = Math.max(5, Number(device.interval || 5)) * 1000;
-  const deadline = Date.now() + Number(device.expires_in || 600) * 1000;
-
-  while (Date.now() < deadline) {
-    await new Promise((r) => setTimeout(r, intervalMs));
-    const tokenRes = await fetch('https://api.trakt.tv/oauth/device/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        code: device.device_code,
-        client_id: clientId,
-        client_secret: clientSecret,
-      }),
-    });
-
-    if (tokenRes.status === 200) {
-      const tok = await tokenRes.json();
-      console.log('\n✅ Authorized!\n');
-      console.log('Add this as your GitHub Actions secret named TRAKT_REFRESH_TOKEN:');
-      console.log('-----------------------------------------------------------------');
-      console.log(tok.refresh_token);
-      console.log('-----------------------------------------------------------------');
-      console.log('\n(Also make sure TRAKT_CLIENT_SECRET and GH_SECRETS_TOKEN are added in GitHub Secrets');
-      console.log(' so GitHub Actions automatically refreshes & rotates the token on every run.)\n');
-      return;
-    }
-    if (tokenRes.status === 400) {
-      process.stdout.write('.');
-      continue;
-    }
-    if (tokenRes.status === 409) {
-      console.error('\nCode was already used. Re-run the script.');
-      process.exit(1);
-    }
-    if (tokenRes.status === 410) {
-      console.error('\nCode expired. Re-run the script.');
-      process.exit(1);
-    }
-    if (tokenRes.status === 418) {
-      console.error('\nAuthorization denied by user.');
-      process.exit(1);
-    }
-    console.error(`\nUnexpected status ${tokenRes.status}`);
+  if (!tokenRes.ok || !tok?.refresh_token) {
+    console.error(
+      `\n❌ Token exchange failed (HTTP ${tokenRes.status}): ${tok?.error_description || tok?.error || text}`
+    );
     process.exit(1);
   }
 
-  console.error('\nTimed out waiting for authorization.');
-  process.exit(1);
+  console.log('\n✅ Authorized with PKCE (no client secret needed)!\n');
+  console.log('Add this as your GitHub Actions secret named TRAKT_REFRESH_TOKEN:');
+  console.log('-----------------------------------------------------------------');
+  console.log(tok.refresh_token);
+  console.log('-----------------------------------------------------------------');
+  if (redirectUri !== 'urn:ietf:wg:oauth:2.0:oob') {
+    console.log(`\nAlso add a GitHub Actions variable (or secret) named TRAKT_REDIRECT_URI:`);
+    console.log(redirectUri);
+  }
+  console.log('\nMake sure GH_SECRETS_TOKEN is added in GitHub Secrets so Actions rotates');
+  console.log('TRAKT_REFRESH_TOKEN automatically on every run!\n');
 }
 
 main().catch((err) => {
