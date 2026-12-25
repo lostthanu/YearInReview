@@ -34,14 +34,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Restore TMDB & Xbox caches
+      - name: Restore TMDB, Xbox & Best-By-Year caches
         uses: actions/cache@v4
         with:
           path: |
             data/tmdb_cache.json
             data/xbl_cache.json
-          key: media-xbox-cache-v1-${{ hashFiles('data/imdb_ratings.csv') }}
+            data/best_by_year_cache.json
+          key: media-xbox-best-cache-v1-${{ hashFiles('data/imdb_ratings.csv', 'data/best_by_year.json') }}
           restore-keys: |
+            media-xbox-best-cache-v1-
             media-xbox-cache-v1-
             tmdb-cache-v2-
 

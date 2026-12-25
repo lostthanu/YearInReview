@@ -13,6 +13,10 @@ dist-ssr/
 .env.*
 !.env.example
 
+# Generated API caches (cached in GitHub Actions)
+data/*_cache.json
+data/xbl_titles_index.json
+
 # Logs & OS files
 npm-debug.log*
 yarn-debug.log*

@@ -19,6 +19,7 @@ import {
   Clapperboard,
   Tv2,
   Gamepad2,
+  Crown,
 } from 'lucide-react';
 import PosterCard from './components/PosterCard.jsx';
 import AnalyticsSection from './components/AnalyticsSection.jsx';
@@ -28,6 +29,7 @@ import TasteSpotlight from './components/TasteSpotlight.jsx';
 import CategoryView from './components/CategoryView.jsx';
 import TvShowsView from './components/TvShowsView.jsx';
 import XboxView from './components/XboxView.jsx';
+import BestByYearView from './components/BestByYearView.jsx';
 import { formatRuntime, formatShortDate, posterGradient } from './utils/format.js';
 
 const TABS = [
@@ -37,6 +39,7 @@ const TABS = [
   { id: 'anime', label: 'Anime', icon: Tv2 },
   { id: 'tamil', label: 'Tamil', icon: Clapperboard },
   { id: 'xbox', label: 'XBOX', icon: Gamepad2 },
+  { id: 'best', label: 'Best By Year', icon: Crown },
   { id: 'analytics', label: 'Analytics', icon: BarChart2 },
   { id: 'explorer', label: 'All Titles', icon: Compass },
 ];
@@ -90,6 +93,7 @@ function SourcePill({ label, active, detail }) {
 export default function App() {
   const [data, setData] = useState(null);
   const [xboxData, setXboxData] = useState(null);
+  const [bestData, setBestData] = useState(null);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedItem, setSelectedItem] = useState(null);
@@ -108,6 +112,13 @@ export default function App() {
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (json) setXboxData(json);
+      })
+      .catch(() => {});
+
+    fetch(`${base}data/best_by_year.json`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json) setBestData(json);
       })
       .catch(() => {});
   }, []);
@@ -150,6 +161,8 @@ export default function App() {
       ? 'app-theme-tamil'
       : activeTab === 'xbox'
       ? 'app-theme-xbox'
+      : activeTab === 'best'
+      ? 'app-theme-best'
       : 'app-theme-default';
 
   const headerBgStyle =
@@ -159,6 +172,8 @@ export default function App() {
       ? { backgroundColor: 'rgba(15, 17, 26, 0.86)', borderColor: 'rgba(245, 158, 11, 0.2)' }
       : activeTab === 'xbox'
       ? { backgroundColor: 'rgba(10, 17, 13, 0.88)', borderColor: 'rgba(34, 197, 94, 0.22)' }
+      : activeTab === 'best'
+      ? { backgroundColor: 'rgba(11, 9, 18, 0.88)', borderColor: 'rgba(245, 158, 11, 0.24)' }
       : undefined;
 
   return (
@@ -182,6 +197,8 @@ export default function App() {
                   ? 'bg-gradient-tamil'
                   : activeTab === 'xbox'
                   ? 'bg-gradient-xbox'
+                  : activeTab === 'best'
+                  ? 'bg-gradient-gold'
                   : 'bg-gradient-vo shadow-glowViolet'
               }`}
             >
@@ -205,6 +222,8 @@ export default function App() {
                   ? 'bg-gradient-tamil text-white'
                   : id === 'xbox'
                   ? 'bg-gradient-xbox text-white'
+                  : id === 'best'
+                  ? 'bg-gradient-gold text-[#1C1304]'
                   : 'bg-gradient-vo text-white shadow-glowViolet';
               return (
                 <button
@@ -250,8 +269,12 @@ export default function App() {
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
-        {/* Main Hero & KPIs (shown on main views; TV Shows, Anime, Tamil and Xbox tabs render their own heroes) */}
-        {activeTab !== 'shows' && activeTab !== 'anime' && activeTab !== 'tamil' && activeTab !== 'xbox' && (
+        {/* Main Hero & KPIs (shown on main views; custom tabs render their own heroes) */}
+        {activeTab !== 'shows' &&
+          activeTab !== 'anime' &&
+          activeTab !== 'tamil' &&
+          activeTab !== 'xbox' &&
+          activeTab !== 'best' && (
           <>
         {/* Hero section */}
         <section className="relative overflow-hidden rounded-3xl border border-white/10 p-6 sm:p-10 bg-obsidian-900/70 backdrop-blur-xl">
@@ -658,6 +681,10 @@ export default function App() {
 
         {activeTab === 'xbox' && (
           <XboxView xboxData={xboxData} year={meta.year} />
+        )}
+
+        {activeTab === 'best' && (
+          <BestByYearView bestData={bestData} />
         )}
 
         {activeTab === 'analytics' && (

@@ -4,9 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "data": "node scripts/build-data.mjs && node scripts/build-xbox.mjs",
+    "data": "node scripts/build-data.mjs && node scripts/build-xbox.mjs && node scripts/build-best-by-year.mjs",
     "data:media": "node scripts/build-data.mjs",
     "data:xbox": "node scripts/build-xbox.mjs",
+    "data:best": "node scripts/build-best-by-year.mjs",
     "dev": "vite",
     "build": "vite build",
     "build:full": "npm run data && vite build",

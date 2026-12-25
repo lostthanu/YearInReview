@@ -426,6 +426,21 @@ async function main() {
       topLevelKeys: titlesTopKeys,
       errors: titlesErrors,
     } = await fetchAllTitles(profile.xuid);
+
+    // Save lightweight index of all Xbox titles & cover images for Best By Year game art matching
+    if (rawTitles.length > 0) {
+      const indexPath = path.join(ROOT, 'data', 'xbl_titles_index.json');
+      const indexRows = rawTitles
+        .filter((t) => t.name && t.displayImage)
+        .map((t) => ({
+          titleId: String(t.titleId || ''),
+          name: String(t.name).trim(),
+          displayImage: t.displayImage,
+        }));
+      fs.mkdirSync(path.dirname(indexPath), { recursive: true });
+      fs.writeFileSync(indexPath, JSON.stringify(indexRows, null, 2));
+      console.log(`  [Xbox] Saved ${indexRows.length} titles to xbl_titles_index.json.`);
+    }
     const imdbGames = parseImdbGameRatings();
     const cache = loadCache();
     let apiCallsForTitles = 0;
