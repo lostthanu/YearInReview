@@ -18,6 +18,7 @@ import {
   Play,
   Clapperboard,
   Tv2,
+  Gamepad2,
 } from 'lucide-react';
 import PosterCard from './components/PosterCard.jsx';
 import AnalyticsSection from './components/AnalyticsSection.jsx';
@@ -26,6 +27,7 @@ import DetailModal from './components/DetailModal.jsx';
 import TasteSpotlight from './components/TasteSpotlight.jsx';
 import CategoryView from './components/CategoryView.jsx';
 import TvShowsView from './components/TvShowsView.jsx';
+import XboxView from './components/XboxView.jsx';
 import { formatRuntime, formatShortDate, posterGradient } from './utils/format.js';
 
 const TABS = [
@@ -34,6 +36,7 @@ const TABS = [
   { id: 'top', label: 'Top Rated', icon: Award },
   { id: 'anime', label: 'Anime', icon: Tv2 },
   { id: 'tamil', label: 'Tamil', icon: Clapperboard },
+  { id: 'xbox', label: 'XBOX', icon: Gamepad2 },
   { id: 'analytics', label: 'Analytics', icon: BarChart2 },
   { id: 'explorer', label: 'All Titles', icon: Compass },
 ];
@@ -86,6 +89,7 @@ function SourcePill({ label, active, detail }) {
 
 export default function App() {
   const [data, setData] = useState(null);
+  const [xboxData, setXboxData] = useState(null);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
   const [selectedItem, setSelectedItem] = useState(null);
@@ -99,6 +103,13 @@ export default function App() {
       })
       .then((json) => setData(json))
       .catch((err) => setError(err.message));
+
+    fetch(`${base}data/xbox_2026.json`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json) setXboxData(json);
+      })
+      .catch(() => {});
   }, []);
 
   if (error) {
@@ -137,6 +148,8 @@ export default function App() {
       ? 'app-theme-anime'
       : activeTab === 'tamil'
       ? 'app-theme-tamil'
+      : activeTab === 'xbox'
+      ? 'app-theme-xbox'
       : 'app-theme-default';
 
   const headerBgStyle =
@@ -144,6 +157,8 @@ export default function App() {
       ? { backgroundColor: 'rgba(18, 16, 26, 0.85)', borderColor: 'rgba(244, 114, 182, 0.18)' }
       : activeTab === 'tamil'
       ? { backgroundColor: 'rgba(15, 17, 26, 0.86)', borderColor: 'rgba(245, 158, 11, 0.2)' }
+      : activeTab === 'xbox'
+      ? { backgroundColor: 'rgba(10, 17, 13, 0.88)', borderColor: 'rgba(34, 197, 94, 0.22)' }
       : undefined;
 
   return (
@@ -165,6 +180,8 @@ export default function App() {
                   ? 'bg-gradient-anime'
                   : activeTab === 'tamil'
                   ? 'bg-gradient-tamil'
+                  : activeTab === 'xbox'
+                  ? 'bg-gradient-xbox'
                   : 'bg-gradient-vo shadow-glowViolet'
               }`}
             >
@@ -186,6 +203,8 @@ export default function App() {
                   ? 'bg-gradient-anime text-[#12101A]'
                   : id === 'tamil'
                   ? 'bg-gradient-tamil text-white'
+                  : id === 'xbox'
+                  ? 'bg-gradient-xbox text-white'
                   : 'bg-gradient-vo text-white shadow-glowViolet';
               return (
                 <button
@@ -231,8 +250,8 @@ export default function App() {
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
-        {/* Main Hero & KPIs (shown on main views; TV Shows, Anime and Tamil tabs render their own heroes) */}
-        {activeTab !== 'shows' && activeTab !== 'anime' && activeTab !== 'tamil' && (
+        {/* Main Hero & KPIs (shown on main views; TV Shows, Anime, Tamil and Xbox tabs render their own heroes) */}
+        {activeTab !== 'shows' && activeTab !== 'anime' && activeTab !== 'tamil' && activeTab !== 'xbox' && (
           <>
         {/* Hero section */}
         <section className="relative overflow-hidden rounded-3xl border border-white/10 p-6 sm:p-10 bg-obsidian-900/70 backdrop-blur-xl">
@@ -635,6 +654,10 @@ export default function App() {
             tmdbEnabled={meta.sources.tmdb.enabled}
             onSelectItem={setSelectedItem}
           />
+        )}
+
+        {activeTab === 'xbox' && (
+          <XboxView xboxData={xboxData} year={meta.year} />
         )}
 
         {activeTab === 'analytics' && (

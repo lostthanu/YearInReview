@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "year": 2026,
+    "generatedAt": "2026-12-25T20:46:30.982Z",
+    "enabled": false,
+    "configured": false,
+    "error": null
+  },
+  "profile": null,
+  "summary": null,
+  "monthly": [],
+  "dayOfWeek": [],
+  "hourOfDayUtc": [],
+  "heatmap": [],
+  "platforms": [],
+  "bestDays": [],
+  "completedGames": [],
+  "rarestAchievements": [],
+  "topGamerscoreAchievements": [],
+  "recentAchievements": [],
+  "games": []
+}
