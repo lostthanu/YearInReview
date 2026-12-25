@@ -4,9 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Optional: refresh weekly so new Trakt watches / IMDb ratings stay up to date
-  # schedule:
-  #   - cron: '0 6 * * 1'
+  # Runs every Monday at 06:00 UTC to keep Trakt watch history fresh
+  # and automatically rotate TRAKT_REFRESH_TOKEN well before its 90-day expiry.
+  schedule:
+    - cron: '0 6 * * 1'
 
 permissions:
   contents: read
@@ -41,11 +42,19 @@ jobs:
           restore-keys: |
             tmdb-cache-v2-
 
+      - name: Refresh Trakt OAuth token & rotate secret
+        env:
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          TRAKT_CLIENT_SECRET: ${{ secrets.TRAKT_CLIENT_SECRET }}
+          TRAKT_REFRESH_TOKEN: ${{ secrets.TRAKT_REFRESH_TOKEN }}
+          TRAKT_REDIRECT_URI: ${{ secrets.TRAKT_REDIRECT_URI || vars.TRAKT_REDIRECT_URI }}
+          GH_SECRETS_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
+        run: node scripts/refresh-trakt-token.mjs
+
       - name: Generate 2026 dataset (IMDb CSV + Trakt & TMDB)
         env:
           TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
           TRAKT_USERNAME: ${{ secrets.TRAKT_USERNAME || vars.TRAKT_USERNAME }}
-          TRAKT_ACCESS_TOKEN: ${{ secrets.TRAKT_ACCESS_TOKEN }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           REVIEW_YEAR: '2026'
         run: npm run data

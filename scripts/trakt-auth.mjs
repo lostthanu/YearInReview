@@ -1,13 +1,12 @@
 /**
- * One-time helper to generate a Trakt OAuth Access Token (TRAKT_ACCESS_TOKEN)
- * using Trakt's official Device Authentication flow.
+ * One-time helper to authorize your Trakt account via Trakt's official Device OAuth flow
+ * and obtain a TRAKT_REFRESH_TOKEN for automatic GitHub Actions updates.
  *
  * Usage:
- *   $env:TRAKT_CLIENT_ID="..."; $env:TRAKT_CLIENT_SECRET="..."; node scripts/trakt-auth.mjs
- * Or put TRAKT_CLIENT_ID and TRAKT_CLIENT_SECRET in a local .env file and run:
  *   node scripts/trakt-auth.mjs
  *
- * Copy the printed TRAKT_ACCESS_TOKEN into GitHub -> Settings -> Secrets -> Actions.
+ * Paste the printed TRAKT_REFRESH_TOKEN into GitHub -> Settings -> Secrets -> Actions.
+ * The GitHub Actions workflow will automatically exchange & rotate it on every run.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -82,9 +81,13 @@ async function main() {
 
     if (tokenRes.status === 200) {
       const tok = await tokenRes.json();
-      console.log('\n✅ Authorized! Add this as a GitHub Actions secret named TRAKT_ACCESS_TOKEN:\n');
-      console.log(tok.access_token);
-      console.log(`\n(Expires in ~${Math.round((tok.expires_in || 0) / 86400)} days. Never commit this token!)\n`);
+      console.log('\n✅ Authorized!\n');
+      console.log('Add this as your GitHub Actions secret named TRAKT_REFRESH_TOKEN:');
+      console.log('-----------------------------------------------------------------');
+      console.log(tok.refresh_token);
+      console.log('-----------------------------------------------------------------');
+      console.log('\n(Also make sure TRAKT_CLIENT_SECRET and GH_SECRETS_TOKEN are added in GitHub Secrets');
+      console.log(' so GitHub Actions automatically refreshes & rotates the token on every run.)\n');
       return;
     }
     if (tokenRes.status === 400) {
