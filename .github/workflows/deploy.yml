@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Runs every Monday at 06:00 UTC to keep Trakt watch history fresh
+  # Runs every Monday at 06:00 UTC to keep Trakt & Xbox data fresh
   # and automatically rotate TRAKT_REFRESH_TOKEN well before its 90-day expiry.
   schedule:
     - cron: '0 6 * * 1'
@@ -44,8 +44,6 @@ jobs:
           key: media-xbox-best-cache-v4-${{ hashFiles('data/imdb_ratings.csv', 'data/best_by_year.json') }}
           restore-keys: |
             media-xbox-best-cache-v4-
-            media-xbox-best-cache-v3-
-            media-xbox-best-cache-v2-
 
       - name: Refresh Trakt OAuth token & rotate secret
         env:
