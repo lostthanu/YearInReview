@@ -292,9 +292,14 @@ export default function BestByYearView({ bestData }) {
 
   const visibleCategories = useMemo(() => {
     if (!activeYearData) return [];
+    if (catFilter === 'most_wanted') return [];
     if (catFilter === 'all') return activeYearData.categories;
     return activeYearData.categories.filter((c) => c.id === catFilter);
   }, [activeYearData, catFilter]);
+
+  const showMostWanted =
+    Boolean(activeYearData?.mostWantedItems?.length || activeYearData?.mostWanted?.length) &&
+    (catFilter === 'all' || catFilter === 'most_wanted');
 
   const goldTimeline = useMemo(() => {
     const entries = [];
@@ -448,6 +453,7 @@ export default function BestByYearView({ bestData }) {
                   { id: 'movies', label: 'Movies' },
                   { id: 'tv', label: 'TV Shows' },
                   { id: 'anime', label: 'Anime' },
+                  { id: 'most_wanted', label: 'Most Wanted' },
                 ].map((c) => (
                   <button
                     key={c.id}
@@ -479,14 +485,14 @@ export default function BestByYearView({ bestData }) {
                 visibleCategories.map((cat) => (
                   <CategoryPodiumBlock key={`${activeYearData.year}-${cat.id}`} category={cat} />
                 ))
-              ) : (
+              ) : !showMostWanted ? (
                 <div className="glass-card rounded-2xl p-8 text-center text-sm text-zinc-400">
                   No entries in that category for {activeYearData.year}. Switch to &quot;All Categories&quot; to view all picks from {activeYearData.year}.
                 </div>
-              )}
+              ) : null}
 
               {/* Most Wanted Next Year — Cover Art Cards with Release Date */}
-              {(activeYearData.mostWantedItems?.length > 0 || activeYearData.mostWanted?.length > 0) && (
+              {showMostWanted && (
                 <section className="glass-card rounded-3xl p-5 sm:p-7 border border-amber-400/20 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-display font-bold text-xl sm:text-2xl text-white flex items-center gap-2.5">
