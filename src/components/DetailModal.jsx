@@ -67,6 +67,16 @@ export default function DetailModal({ item, onClose }) {
                     {item.episodeCode}
                   </span>
                 )}
+                {item.isAnime && (
+                  <span className="px-2 py-0.5 rounded-full bg-cinemaViolet-500/35 border border-violet-300/40 text-[10px] font-bold uppercase tracking-wider text-violet-100">
+                    Anime
+                  </span>
+                )}
+                {item.isTamil && (
+                  <span className="px-2 py-0.5 rounded-full bg-cinemaOrange-500/35 border border-orange-300/40 text-[10px] font-bold uppercase tracking-wider text-orange-100">
+                    Tamil
+                  </span>
+                )}
                 {item.year && (
                   <span className="text-xs font-medium text-zinc-300">{item.year}</span>
                 )}

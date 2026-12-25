@@ -266,12 +266,17 @@ function tmdbImage(filePath, size = 'w500') {
 
 async function fetchTmdbArtworkForItem(item, cache) {
   const cacheKey = item.imdbId || `${item.type}:${item.showTitle || item.title}:${item.year || ''}`;
-  if (cache[cacheKey]) return cache[cacheKey];
+  const cached = cache[cacheKey];
+  // Re-fetch older cache entries that don't yet include language/origin metadata (needed for Anime & Tamil detection)
+  if (cached && 'originalLanguage' in cached) return cached;
 
-  let posterUrl = null;
-  let backdropUrl = null;
-  let stillUrl = null;
-  let tmdbId = item.tmdbId || null;
+  let posterUrl = cached?.posterUrl || null;
+  let backdropUrl = cached?.backdropUrl || null;
+  let stillUrl = cached?.stillUrl || null;
+  let tmdbId = cached?.tmdbId || item.tmdbId || null;
+  let originalLanguage = null;
+  let originCountry = [];
+  let tmdbGenreIds = [];
 
   try {
     // 1. Direct lookup via IMDb ID
@@ -285,37 +290,53 @@ async function fetchTmdbArtworkForItem(item, cache) {
         tmdbId = movieHit.id;
         posterUrl = tmdbImage(movieHit.poster_path, 'w500');
         backdropUrl = tmdbImage(movieHit.backdrop_path, 'w1280');
+        originalLanguage = movieHit.original_language || null;
+        originCountry = Array.isArray(movieHit.origin_country) ? movieHit.origin_country : [];
+        tmdbGenreIds = Array.isArray(movieHit.genre_ids) ? movieHit.genre_ids : [];
       } else if (tvHit) {
         tmdbId = tvHit.id;
         posterUrl = tmdbImage(tvHit.poster_path, 'w500');
         backdropUrl = tmdbImage(tvHit.backdrop_path, 'w1280');
+        originalLanguage = tvHit.original_language || null;
+        originCountry = Array.isArray(tvHit.origin_country) ? tvHit.origin_country : [];
+        tmdbGenreIds = Array.isArray(tvHit.genre_ids) ? tvHit.genre_ids : [];
       } else if (epHit) {
         stillUrl = tmdbImage(epHit.still_path, 'w780');
         if (epHit.show_id) {
           const showKey = `show_id:${epHit.show_id}`;
           let showArt = cache[showKey];
-          if (!showArt) {
+          if (!showArt || !('originalLanguage' in showArt)) {
             const show = await tmdbFetch(`/tv/${epHit.show_id}`);
             showArt = {
               posterUrl: tmdbImage(show.poster_path, 'w500'),
               backdropUrl: tmdbImage(show.backdrop_path, 'w1280'),
+              originalLanguage: show.original_language || null,
+              originCountry: Array.isArray(show.origin_country) ? show.origin_country : [],
+              tmdbGenreIds: Array.isArray(show.genres) ? show.genres.map((g) => g.id) : [],
             };
             cache[showKey] = showArt;
           }
           posterUrl = showArt.posterUrl;
           backdropUrl = showArt.backdropUrl;
+          originalLanguage = showArt.originalLanguage || null;
+          originCountry = showArt.originCountry || [];
+          tmdbGenreIds = showArt.tmdbGenreIds || [];
           tmdbId = epHit.show_id;
         }
       }
     }
 
-    // 2. Fallback search by show or movie title
-    if (!posterUrl && (item.showTitle || item.title)) {
+    // 2. Fallback search by show or movie title (also used if language metadata wasn't found)
+    if ((!posterUrl || !originalLanguage) && (item.showTitle || item.title)) {
       const queryTitle = item.type === 'episode' ? item.showTitle || item.title : item.title;
       const showCacheKey = `search:${item.type === 'movie' ? 'movie' : 'tv'}:${queryTitle.toLowerCase()}`;
-      if (cache[showCacheKey]) {
-        posterUrl = cache[showCacheKey].posterUrl;
-        backdropUrl = backdropUrl || cache[showCacheKey].backdropUrl;
+      const cachedSearch = cache[showCacheKey];
+      if (cachedSearch && 'originalLanguage' in cachedSearch) {
+        posterUrl = posterUrl || cachedSearch.posterUrl;
+        backdropUrl = backdropUrl || cachedSearch.backdropUrl;
+        originalLanguage = originalLanguage || cachedSearch.originalLanguage;
+        if (!originCountry.length) originCountry = cachedSearch.originCountry || [];
+        if (!tmdbGenreIds.length) tmdbGenreIds = cachedSearch.tmdbGenreIds || [];
       } else {
         const endpoint =
           item.type === 'movie' || item.type === 'tv_movie'
@@ -324,18 +345,28 @@ async function fetchTmdbArtworkForItem(item, cache) {
         const searchRes = await tmdbFetch(endpoint);
         const hit = searchRes.results?.[0];
         if (hit) {
-          posterUrl = tmdbImage(hit.poster_path, 'w500');
-          backdropUrl = backdropUrl || tmdbImage(hit.backdrop_path, 'w1280');
-          cache[showCacheKey] = { posterUrl, backdropUrl };
+          const entry = {
+            posterUrl: tmdbImage(hit.poster_path, 'w500'),
+            backdropUrl: tmdbImage(hit.backdrop_path, 'w1280'),
+            originalLanguage: hit.original_language || null,
+            originCountry: Array.isArray(hit.origin_country) ? hit.origin_country : [],
+            tmdbGenreIds: Array.isArray(hit.genre_ids) ? hit.genre_ids : [],
+          };
+          cache[showCacheKey] = entry;
+          posterUrl = posterUrl || entry.posterUrl;
+          backdropUrl = backdropUrl || entry.backdropUrl;
+          originalLanguage = originalLanguage || entry.originalLanguage;
+          if (!originCountry.length) originCountry = entry.originCountry;
+          if (!tmdbGenreIds.length) tmdbGenreIds = entry.tmdbGenreIds;
         }
       }
     }
   } catch (err) {
     console.warn(`  [TMDB] Warning for "${item.title}": ${err.message}`);
-    return { posterUrl: null, backdropUrl: null, stillUrl: null, tmdbId };
+    return { posterUrl, backdropUrl, stillUrl, tmdbId, originalLanguage, originCountry, tmdbGenreIds };
   }
 
-  const art = { posterUrl, backdropUrl, stillUrl, tmdbId };
+  const art = { posterUrl, backdropUrl, stillUrl, tmdbId, originalLanguage, originCountry, tmdbGenreIds };
   cache[cacheKey] = art;
   return art;
 }
@@ -487,6 +518,9 @@ async function main() {
         posterUrl: null,
         backdropUrl: null,
         stillUrl: null,
+        originalLanguage: null,
+        originCountry: [],
+        tmdbGenreIds: [],
         source: ['imdb'],
       };
     });
@@ -574,6 +608,9 @@ async function main() {
               posterUrl: null,
               backdropUrl: null,
               stillUrl: null,
+              originalLanguage: m.language || null,
+              originCountry: m.country ? [m.country.toUpperCase()] : [],
+              tmdbGenreIds: [],
               source: rated ? ['trakt', 'imdb'] : ['trakt'],
             });
           }
@@ -621,6 +658,8 @@ async function main() {
             existing.episode = ep.number ?? existing.episode;
             existing.episodeCode = code;
             existing.tmdbId = existing.tmdbId || showTmdbId;
+            if (!existing.originalLanguage && sh.language) existing.originalLanguage = sh.language;
+            if (!existing.originCountry?.length && sh.country) existing.originCountry = [sh.country.toUpperCase()];
             if (!existing.source.includes('trakt')) existing.source.push('trakt');
             if (!existing.lastWatchedAt || watchedAt > existing.lastWatchedAt) {
               existing.lastWatchedAt = watchedAt;
@@ -661,6 +700,9 @@ async function main() {
               posterUrl: null,
               backdropUrl: null,
               stillUrl: null,
+              originalLanguage: sh.language || null,
+              originCountry: sh.country ? [sh.country.toUpperCase()] : [],
+              tmdbGenreIds: [],
               source: rated ? ['trakt', 'imdb'] : ['trakt'],
             });
           }
@@ -729,6 +771,9 @@ async function main() {
         item.backdropUrl = art.backdropUrl;
         item.stillUrl = art.stillUrl;
         if (art.tmdbId) item.tmdbId = art.tmdbId;
+        if (art.originalLanguage) item.originalLanguage = art.originalLanguage;
+        if (art.originCountry?.length) item.originCountry = art.originCountry;
+        if (art.tmdbGenreIds?.length) item.tmdbGenreIds = art.tmdbGenreIds;
         if (art.posterUrl) postersFetched++;
       });
       saveTmdbCache(cache);
@@ -741,6 +786,17 @@ async function main() {
   } else if (!SKIP_TMDB) {
     console.log('[TMDB] TMDB_API_KEY not set — site will render stylized poster placeholders.');
   }
+
+  // Classify Anime & Tamil using TMDB original_language / origin_country / Animation genre (id 16)
+  for (const item of items) {
+    const lang = (item.originalLanguage || '').toLowerCase();
+    const countries = (item.originCountry || []).map((c) => c.toUpperCase());
+    const isAnim = (item.genres || []).includes('Animation') || (item.tmdbGenreIds || []).includes(16);
+    item.isAnime = isAnim && (lang === 'ja' || countries.includes('JP'));
+    item.isTamil = lang === 'ta';
+  }
+  const animeCount = items.filter((i) => i.isAnime).length;
+  const tamilCount = items.filter((i) => i.isTamil).length;
 
   // 4. Compute rich year-in-review analytics
   const ratedItems = items.filter((i) => i.yourRating != null && i.yourRating > 0);
@@ -1009,6 +1065,8 @@ async function main() {
       generatedAt: new Date().toISOString(),
       traktUsername: traktUsed ? TRAKT_USERNAME : null,
       excludedGamesCount,
+      animeCount,
+      tamilCount,
       sources: {
         imdb: { enabled: true, rowsTotal: nonGameAllTime.length, rowsYear: yearImdbRows.length },
         trakt: {
@@ -1071,7 +1129,7 @@ async function main() {
   console.log(`   Items: ${output.summary.totalItems} (${movies.length} movies, ${episodes.length} episodes, ${series.length} series)`);
   console.log(`   Avg Rating: ${avgYourRating} (IMDb avg: ${avgImdbRating}, all-time avg: ${allTimeAvg})`);
   console.log(`   Hours: ${output.summary.totalHours}h | Active Days: ${activeDates.size} | Longest Streak: ${streak.longest}d`);
-  console.log(`   Excluded video games in ${REVIEW_YEAR}: ${excludedGamesCount}`);
+  console.log(`   Categories: ${animeCount} anime | ${tamilCount} tamil | ${excludedGamesCount} video games excluded`);
 }
 
 main().catch((err) => {

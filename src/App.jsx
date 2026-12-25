@@ -16,17 +16,22 @@ import {
   BarChart2,
   Compass,
   Play,
+  Clapperboard,
+  Tv2,
 } from 'lucide-react';
 import PosterCard from './components/PosterCard.jsx';
 import AnalyticsSection from './components/AnalyticsSection.jsx';
 import TitleExplorer from './components/TitleExplorer.jsx';
 import DetailModal from './components/DetailModal.jsx';
 import TasteSpotlight from './components/TasteSpotlight.jsx';
+import CategoryView from './components/CategoryView.jsx';
 import { formatRuntime, posterGradient } from './utils/format.js';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: Sparkles },
   { id: 'top', label: 'Top Rated', icon: Award },
+  { id: 'anime', label: 'Anime', icon: Tv2 },
+  { id: 'tamil', label: 'Tamil', icon: Clapperboard },
   { id: 'analytics', label: 'Analytics', icon: BarChart2 },
   { id: 'explorer', label: 'All Titles', icon: Compass },
 ];
@@ -565,6 +570,26 @@ export default function App() {
             {/* Full poster-art Top/Lowest 10 spotlights */}
             <TasteSpotlight year={meta.year} highlights={highlights} onSelectItem={setSelectedItem} />
           </div>
+        )}
+
+        {activeTab === 'anime' && (
+          <CategoryView
+            mode="anime"
+            year={meta.year}
+            items={data.items}
+            tmdbEnabled={meta.sources.tmdb.enabled}
+            onSelectItem={setSelectedItem}
+          />
+        )}
+
+        {activeTab === 'tamil' && (
+          <CategoryView
+            mode="tamil"
+            year={meta.year}
+            items={data.items}
+            tmdbEnabled={meta.sources.tmdb.enabled}
+            onSelectItem={setSelectedItem}
+          />
         )}
 
         {activeTab === 'analytics' && (
