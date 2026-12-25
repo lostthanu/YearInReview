@@ -530,11 +530,13 @@ async function main() {
       const playedInYear = (lastTimePlayed || '').startsWith(yearPrefix) || yearAchs.length > 0;
       if (!playedInYear) continue;
 
+      const effectiveTotalAchievements = totalAchievements || parsedAchs.length || currentAchievements;
+
       const isCompleted =
         totalGamerscore > 0 &&
         (progressPercentage >= 100 ||
           currentGamerscore >= totalGamerscore ||
-          (totalAchievements > 0 && currentAchievements >= totalAchievements));
+          (effectiveTotalAchievements > 0 && currentAchievements >= effectiveTotalAchievements));
 
       const completedInYear = isCompleted && yearAchs.length > 0;
       const completionDate = completedInYear ? yearAchs[0]?.date || null : null;
@@ -554,7 +556,7 @@ async function main() {
         currentGamerscore,
         totalGamerscore,
         currentAchievements,
-        totalAchievements,
+        totalAchievements: effectiveTotalAchievements,
         progressPercentage: Math.min(100, Math.round(progressPercentage)),
         isCompleted,
         completedInYear,
