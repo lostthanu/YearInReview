@@ -139,9 +139,9 @@ async function xblFetch(endpoint, attempt = 1) {
       'Accept-Language': 'en-US',
     },
   });
-  if (res.status === 429 && attempt <= 4) {
+  if ((res.status === 429 || res.status >= 500) && attempt <= 3) {
     const retryAfter = Number(res.headers.get('retry-after') || 3);
-    console.warn(`  [Xbox] Rate limited (429), waiting ${retryAfter}s...`);
+    console.warn(`  [Xbox] HTTP ${res.status} on ${endpoint}, retrying in ${retryAfter}s (attempt ${attempt}/3)...`);
     await sleep(Math.max(2000, retryAfter * 1000));
     return xblFetch(endpoint, attempt + 1);
   }
@@ -245,61 +245,110 @@ function parseAchievement(raw, titleInfo) {
   };
 }
 
-async function fetchAllTitles() {
-  const allTitles = [];
-  const seen = new Set();
-  let continuationToken = null;
-  let page = 0;
+async function fetchAllTitles(xuid) {
+  const endpointsToTry = [
+    '/player/titleHistory',
+    ...(xuid ? [`/player/titleHistory/${encodeURIComponent(xuid)}`] : []),
+    '/achievements',
+    ...(xuid ? [`/achievements/player/${encodeURIComponent(xuid)}`] : []),
+  ];
 
-  while (page < 15) {
-    page++;
-    const qs = continuationToken
-      ? `?continuationToken=${encodeURIComponent(continuationToken)}`
-      : '';
-    const data = await xblFetch(`/achievements${qs}`);
-    const batch = Array.isArray(data.titles) ? data.titles : [];
-    let added = 0;
-    for (const t of batch) {
-      const id = String(t.titleId || '');
-      if (!id || seen.has(id)) continue;
-      seen.add(id);
-      allTitles.push(t);
-      added++;
+  const errors = [];
+  for (const baseEndpoint of endpointsToTry) {
+    try {
+      const allTitles = [];
+      const seen = new Set();
+      let continuationToken = null;
+      let page = 0;
+      let topLevelKeys = [];
+
+      while (page < 15) {
+        page++;
+        const qs = continuationToken
+          ? `?continuationToken=${encodeURIComponent(continuationToken)}`
+          : '';
+        const raw = await xblFetch(`${baseEndpoint}${qs}`);
+        const data = raw?.content && typeof raw.content === 'object' ? raw.content : raw;
+        if (page === 1 && data && typeof data === 'object') {
+          topLevelKeys = Object.keys(data);
+        }
+        const batch = Array.isArray(data?.titles)
+          ? data.titles
+          : Array.isArray(data)
+          ? data
+          : [];
+        let added = 0;
+        for (const t of batch) {
+          const id = String(t.titleId || t.id || '');
+          if (!id || seen.has(id)) continue;
+          seen.add(id);
+          allTitles.push(t);
+          added++;
+        }
+        continuationToken = data?.pagingInfo?.continuationToken || null;
+        console.log(`  [Xbox] ${baseEndpoint} page ${page}: received=${batch.length}, total=${allTitles.length}`);
+        if (!continuationToken || added === 0) break;
+        await sleep(200);
+      }
+
+      if (allTitles.length > 0) {
+        return { titles: allTitles, source: baseEndpoint, topLevelKeys, errors };
+      }
+      errors.push(`${baseEndpoint}: 0 titles (keys=${topLevelKeys.join(',')})`);
+    } catch (err) {
+      errors.push(`${baseEndpoint}: ${err.message}`);
+      console.warn(`  [Xbox] ${baseEndpoint} failed: ${err.message}`);
     }
-    continuationToken = data.pagingInfo?.continuationToken || null;
-    console.log(`  [Xbox] Titles page ${page}: received=${batch.length}, total=${allTitles.length}`);
-    if (!continuationToken || added === 0) break;
-    await sleep(200);
   }
-  return allTitles;
+
+  return { titles: [], source: null, topLevelKeys: [], errors };
 }
 
-async function fetchTitleAchievements(titleId) {
-  const all = [];
-  const seen = new Set();
-  let continuationToken = null;
-  let page = 0;
+async function fetchTitleAchievements(titleId, xuid) {
+  const endpoints = [
+    `/achievements/title/${encodeURIComponent(titleId)}`,
+    ...(xuid ? [`/achievements/player/${encodeURIComponent(xuid)}/${encodeURIComponent(titleId)}`] : []),
+  ];
 
-  while (page < 8) {
-    page++;
-    const qs = continuationToken
-      ? `?continuationToken=${encodeURIComponent(continuationToken)}`
-      : '';
-    const data = await xblFetch(`/achievements/title/${encodeURIComponent(titleId)}${qs}`);
-    const batch = Array.isArray(data.achievements) ? data.achievements : [];
-    let added = 0;
-    for (const a of batch) {
-      const key = String(a.id ?? a.name);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      all.push(a);
-      added++;
+  let lastErr = null;
+  for (const base of endpoints) {
+    try {
+      const all = [];
+      const seen = new Set();
+      let continuationToken = null;
+      let page = 0;
+
+      while (page < 8) {
+        page++;
+        const qs = continuationToken
+          ? `?continuationToken=${encodeURIComponent(continuationToken)}`
+          : '';
+        const raw = await xblFetch(`${base}${qs}`);
+        const data = raw?.content && typeof raw.content === 'object' ? raw.content : raw;
+        const batch = Array.isArray(data?.achievements)
+          ? data.achievements
+          : Array.isArray(data)
+          ? data
+          : [];
+        let added = 0;
+        for (const a of batch) {
+          const key = String(a.id ?? a.name);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          all.push(a);
+          added++;
+        }
+        continuationToken = data?.pagingInfo?.continuationToken || null;
+        if (!continuationToken || added === 0) break;
+        await sleep(200);
+      }
+      return all;
+    } catch (err) {
+      lastErr = err;
     }
-    continuationToken = data.pagingInfo?.continuationToken || null;
-    if (!continuationToken || added === 0) break;
-    await sleep(200);
   }
-  return all;
+  if (lastErr) throw lastErr;
+  return [];
 }
 
 function writeEmptyPayload(reason = null) {
@@ -341,46 +390,77 @@ async function main() {
 
     // 1. Fetch profile
     let profile = { xuid: null, gamertag: null, gamerpic: null, totalGamerscore: null };
+    let accountDebug = { keys: [], error: null };
     try {
-      const acc = await xblFetch('/account');
-      const pu = acc.profileUsers?.[0];
+      const rawAcc = await xblFetch('/account');
+      const acc = rawAcc?.content && typeof rawAcc.content === 'object' ? rawAcc.content : rawAcc;
+      accountDebug.keys = acc && typeof acc === 'object' ? Object.keys(acc) : [];
+      const pu = acc?.profileUsers?.[0] || acc?.people?.[0] || null;
       if (pu) {
         profile = {
-          xuid: pu.id || null,
+          xuid: pu.id || pu.xuid || null,
           gamertag:
             extractSetting(pu.settings, 'ModernGamertag') ||
             extractSetting(pu.settings, 'Gamertag') ||
+            pu.gamertag ||
             null,
-          gamerpic: extractSetting(pu.settings, 'GameDisplayPicRaw') || null,
-          totalGamerscore: Number(extractSetting(pu.settings, 'Gamerscore')) || null,
+          gamerpic:
+            extractSetting(pu.settings, 'GameDisplayPicRaw') ||
+            extractSetting(pu.settings, 'GameDisplayPic') ||
+            pu.displayPicRaw ||
+            null,
+          totalGamerscore:
+            Number(extractSetting(pu.settings, 'Gamerscore') || pu.gamerScore) || null,
         };
       }
       console.log(`  [Xbox] Signed in as ${profile.gamertag || 'unknown'} (${profile.totalGamerscore ?? '?'} G total)`);
     } catch (err) {
+      accountDebug.error = err.message;
       console.warn(`  [Xbox] Profile fetch warning: ${err.message}`);
     }
 
     // 2. Fetch title history
-    const rawTitles = await fetchAllTitles();
+    const {
+      titles: rawTitles,
+      source: titlesSource,
+      topLevelKeys: titlesTopKeys,
+      errors: titlesErrors,
+    } = await fetchAllTitles(profile.xuid);
     const imdbGames = parseImdbGameRatings();
     const cache = loadCache();
     let apiCallsForTitles = 0;
 
-    // Identify titles active in REVIEW_YEAR (played in REVIEW_YEAR or later, since lastTimePlayed could be >= Jan 1 of REVIEW_YEAR)
+    // Identify titles active in REVIEW_YEAR (check both titleHistory.lastTimePlayed AND lastUnlock)
     const yearPrefix = `${REVIEW_YEAR}-`;
     const yearStart = `${REVIEW_YEAR}-01-01`;
+    const getLastActivity = (t) =>
+      t.titleHistory?.lastTimePlayed ||
+      t.lastTimePlayed ||
+      t.lastUnlock ||
+      t.achievement?.progression?.timeUnlocked ||
+      '';
+
     const activeTitles = rawTitles.filter((t) => {
-      const lastPlayed = t.titleHistory?.lastTimePlayed || '';
+      const lastAct = getLastActivity(t);
       const isGame = !t.type || t.type === 'Game';
-      return isGame && lastPlayed >= yearStart;
+      return isGame && lastAct >= yearStart;
     });
 
-    console.log(`  [Xbox] Found ${activeTitles.length} games played since ${yearStart} (out of ${rawTitles.length} total titles).`);
+    const sampleTitle = rawTitles[0]
+      ? {
+          keys: Object.keys(rawTitles[0]),
+          name: rawTitles[0].name || null,
+          type: rawTitles[0].type || null,
+          lastActivity: getLastActivity(rawTitles[0]) || null,
+          hasAchievementObj: Boolean(rawTitles[0].achievement),
+          achievementKeys: rawTitles[0].achievement ? Object.keys(rawTitles[0].achievement) : [],
+        }
+      : null;
 
-    // Sort active titles by lastTimePlayed descending and cap API fetches safely to respect xbl.io's 150 req/hr limit
-    activeTitles.sort((a, b) =>
-      (b.titleHistory?.lastTimePlayed || '').localeCompare(a.titleHistory?.lastTimePlayed || '')
-    );
+    console.log(`  [Xbox] Found ${activeTitles.length} games played since ${yearStart} (out of ${rawTitles.length} total titles via ${titlesSource || 'none'}).`);
+
+    // Sort active titles by last activity descending and cap API fetches safely to respect xbl.io's 150 req/hr limit
+    activeTitles.sort((a, b) => getLastActivity(b).localeCompare(getLastActivity(a)));
 
     const games = [];
     const allYearAchievements = [];
@@ -399,7 +479,7 @@ async function main() {
           : totalGamerscore > 0
           ? Math.round((currentGamerscore / totalGamerscore) * 100)
           : 0;
-      const lastTimePlayed = t.titleHistory?.lastTimePlayed || null;
+      const lastTimePlayed = getLastActivity(t) || null;
       const devices = Array.isArray(t.devices) ? t.devices : [];
       const displayImage = t.displayImage || null;
 
@@ -416,7 +496,7 @@ async function main() {
         } else if (apiCallsForTitles < 90) {
           try {
             apiCallsForTitles++;
-            const fetched = await fetchTitleAchievements(titleId);
+            const fetched = await fetchTitleAchievements(titleId, profile.xuid);
             rawAchs = fetched.map((raw) => parseAchievement(raw, titleInfo));
             cache[titleId] = {
               fingerprint,
@@ -638,6 +718,15 @@ async function main() {
         configured: true,
         error: null,
         apiCallsUsed: apiCallsForTitles + 2,
+        debug: {
+          account: accountDebug,
+          titlesSource,
+          titlesTopKeys,
+          rawTitlesCount: rawTitles.length,
+          activeTitlesCount: activeTitles.length,
+          sampleTitle,
+          titlesErrors,
+        },
       },
       profile,
       summary: {
