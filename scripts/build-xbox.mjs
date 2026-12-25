@@ -496,7 +496,7 @@ async function main() {
           : 0;
       const lastTimePlayed = getLastActivity(t) || null;
       const devices = Array.isArray(t.devices) ? t.devices : [];
-      const displayImage = t.displayImage || null;
+      const displayImage = t.displayImage ? t.displayImage.replace(/^http:\/\//i, 'https://') : null;
 
       const titleInfo = { titleId, name, displayImage };
 

@@ -100,7 +100,8 @@ export default function App() {
 
   useEffect(() => {
     const base = import.meta.env.BASE_URL || '/';
-    fetch(`${base}data/year_2026.json`)
+    const bust = typeof __BUILD_ID__ !== 'undefined' ? `?v=${__BUILD_ID__}` : '';
+    fetch(`${base}data/year_2026.json${bust}`, { cache: 'no-cache' })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -108,14 +109,14 @@ export default function App() {
       .then((json) => setData(json))
       .catch((err) => setError(err.message));
 
-    fetch(`${base}data/xbox_2026.json`)
+    fetch(`${base}data/xbox_2026.json${bust}`, { cache: 'no-cache' })
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (json) setXboxData(json);
       })
       .catch(() => {});
 
-    fetch(`${base}data/best_by_year.json`)
+    fetch(`${base}data/best_by_year.json${bust}`, { cache: 'no-cache' })
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (json) setBestData(json);

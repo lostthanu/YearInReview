@@ -253,6 +253,11 @@ async function resolveTmdbPoster(query, mediaType, searchYear, imdbId) {
   }
 }
 
+function toHttps(url) {
+  if (!url || typeof url !== 'string') return url;
+  return url.replace(/^http:\/\//i, 'https://');
+}
+
 async function resolveSteamGameInfo(query, needReleaseDate = false) {
   try {
     const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(query)}&l=english&cc=US`;
@@ -274,22 +279,23 @@ async function resolveSteamGameInfo(query, needReleaseDate = false) {
     const head = await fetch(portraitUrl, { method: 'HEAD' }).catch(() => null);
     if (head && head.ok) {
       posterUrl = portraitUrl;
-    } else {
-      posterUrl = hit.tiny_image
-        ? hit.tiny_image.replace(/capsule_231x87\.jpg/i, 'header.jpg')
-        : `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${hit.id}/header.jpg`;
     }
 
     let releaseDate = null;
-    if (needReleaseDate) {
+    // Fetch appdetails for exact release_date and/or verified header_image (never blindly rewrite hashed capsule URLs!)
+    if (needReleaseDate || !posterUrl) {
       try {
         const detRes = await fetch(
-          `https://store.steampowered.com/api/appdetails?appids=${hit.id}&filters=release_date&l=english`,
+          `https://store.steampowered.com/api/appdetails?appids=${hit.id}&l=english`,
           { headers: { Accept: 'application/json' } }
         );
         if (detRes.ok) {
           const detJson = await detRes.json();
-          const rd = detJson?.[String(hit.id)]?.data?.release_date;
+          const appData = detJson?.[String(hit.id)]?.data;
+          if (!posterUrl && appData?.header_image) {
+            posterUrl = toHttps(appData.header_image);
+          }
+          const rd = appData?.release_date;
           if (rd?.date && rd.date.trim()) {
             releaseDate = rd.date.trim();
           } else if (rd?.coming_soon) {
@@ -301,7 +307,11 @@ async function resolveSteamGameInfo(query, needReleaseDate = false) {
       }
     }
 
-    return { posterUrl, releaseDate };
+    if (!posterUrl && hit.tiny_image) {
+      posterUrl = toHttps(hit.tiny_image);
+    }
+
+    return { posterUrl: toHttps(posterUrl), releaseDate };
   } catch {
     return null;
   }
@@ -419,15 +429,18 @@ async function main() {
       (task.mediaType === 'anime' ? imdbIndex.get(`tv:${qNorm}`) || imdbIndex.get(`tv:${dNorm}`) : null) ||
       null;
 
-    // Check cache — re-enrich only if we need releaseDate and don't have it cached yet
+    // Check cache — re-enrich if missing releaseDate OR if cached Steam URL was a broken rewritten hashed header.jpg
     const cached = cache[task.key];
-    if (cached && cached.posterUrl && (!task.needReleaseDate || 'releaseDate' in cached)) {
+    const hasBrokenSteamRewrite =
+      cached?.posterUrl && /steamstatic\.com\/store_item_assets\/steam\/apps\/\d+\/[a-f0-9]{20,}\/header\.jpg/i.test(cached.posterUrl);
+    if (cached && cached.posterUrl && !hasBrokenSteamRewrite && (!task.needReleaseDate || 'releaseDate' in cached)) {
+      cached.posterUrl = toHttps(cached.posterUrl);
       resolvedCount++;
       return;
     }
 
-    let posterUrl = cached?.posterUrl || null;
-    let artSource = cached?.artSource || null;
+    let posterUrl = hasBrokenSteamRewrite ? null : toHttps(cached?.posterUrl || null);
+    let artSource = hasBrokenSteamRewrite ? null : cached?.artSource || null;
     let releaseDate = cached?.releaseDate ?? null;
 
     if (task.mediaType === 'game') {
@@ -435,7 +448,7 @@ async function main() {
       if (!posterUrl) {
         const xblHit = xboxIndex.get(qNorm) || xboxIndex.get(dNorm) || null;
         if (xblHit) {
-          posterUrl = xblHit;
+          posterUrl = toHttps(xblHit);
           artSource = 'xbox';
         }
       }
@@ -478,7 +491,7 @@ async function main() {
     }
 
     if (posterUrl || releaseDate) {
-      cache[task.key] = { posterUrl, artSource, ...(task.needReleaseDate ? { releaseDate } : {}) };
+      cache[task.key] = { posterUrl: toHttps(posterUrl), artSource, ...(task.needReleaseDate ? { releaseDate } : {}) };
       if (posterUrl) resolvedCount++;
     }
   });

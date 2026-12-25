@@ -27,6 +27,26 @@ const CATEGORY_META = {
   disappointment: { icon: AlertTriangle, color: '#F87171', label: 'Biggest Disappointment' },
 };
 
+function toHttps(url) {
+  if (!url || typeof url !== 'string') return url;
+  return url.replace(/^http:\/\//i, 'https://');
+}
+
+function CoverImg({ src, alt, className }) {
+  const [failed, setFailed] = useState(false);
+  const safeSrc = toHttps(src);
+  if (!safeSrc || failed) return null;
+  return (
+    <img
+      src={safeSrc}
+      alt={alt}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={className}
+    />
+  );
+}
+
 function MedalCoverCard({ item, mediaType, yearTag = null, isDisappointment = false }) {
   const rank = item.rank;
   const isGold = rank === 1 && !isDisappointment;
@@ -87,19 +107,17 @@ function MedalCoverCard({ item, mediaType, yearTag = null, isDisappointment = fa
         className={`relative w-full overflow-hidden ${aspectClass}`}
         style={{ background: posterGradient(item.title) }}
       >
-        {item.posterUrl ? (
-          <img
+        <div className="w-full h-full p-4 flex flex-col justify-end bg-[radial-gradient(circle_at_25%_20%,rgba(255,255,255,0.2),transparent_55%)]">
+          <div className="font-display font-bold text-white text-base leading-tight drop-shadow">
+            {item.title}
+          </div>
+        </div>
+        {item.posterUrl && (
+          <CoverImg
             src={item.posterUrl}
             alt={item.title}
-            loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-        ) : (
-          <div className="w-full h-full p-4 flex flex-col justify-end bg-[radial-gradient(circle_at_25%_20%,rgba(255,255,255,0.2),transparent_55%)]">
-            <div className="font-display font-bold text-white text-base leading-tight drop-shadow">
-              {item.title}
-            </div>
-          </div>
         )}
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
@@ -464,19 +482,17 @@ export default function BestByYearView({ bestData }) {
                             className="relative aspect-[3/4] w-full overflow-hidden"
                             style={{ background: posterGradient(mw.title) }}
                           >
-                            {mw.posterUrl ? (
-                              <img
+                            <div className="w-full h-full p-3.5 flex flex-col justify-end bg-[radial-gradient(circle_at_25%_20%,rgba(255,255,255,0.2),transparent_55%)]">
+                              <div className="font-display font-bold text-sm text-white leading-tight drop-shadow">
+                                {mw.title}
+                              </div>
+                            </div>
+                            {mw.posterUrl && (
+                              <CoverImg
                                 src={mw.posterUrl}
                                 alt={mw.title}
-                                loading="lazy"
-                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                               />
-                            ) : (
-                              <div className="w-full h-full p-3.5 flex flex-col justify-end bg-[radial-gradient(circle_at_25%_20%,rgba(255,255,255,0.2),transparent_55%)]">
-                                <div className="font-display font-bold text-sm text-white leading-tight drop-shadow">
-                                  {mw.title}
-                                </div>
-                              </div>
                             )}
 
                             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
