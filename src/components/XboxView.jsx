@@ -418,7 +418,7 @@ export default function XboxView({ xboxData, year }) {
         <p className="text-sm text-zinc-400 max-w-lg mx-auto leading-relaxed">
           {xboxData?.meta?.error
             ? `xbl.io returned an error: ${xboxData.meta.error}`
-            : 'Once GitHub Actions runs with your XBL_API_KEY secret (or locally via npm run data:xbox), your 2026 Xbox achievements, heatmap, completed games, rarest diamonds, and best gaming days will appear here.'}
+            : `Once GitHub Actions runs with your XBL_API_KEY secret (or locally via npm run data:xbox), your ${year} Xbox achievements, heatmap, completed games, rarest diamonds, and best gaming days will appear here.`}
         </p>
       </div>
     );

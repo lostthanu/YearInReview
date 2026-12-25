@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Film,
   Tv,
@@ -45,21 +45,28 @@ const MEDIA_SUBTABS = [
 const VALID_MEDIA_TABS = new Set(MEDIA_SUBTABS.map((t) => t.id));
 
 function parseRouteFromHash() {
-  const hash = (window.location.hash || '').replace(/^#\/?/, '').toLowerCase();
-  if (hash === 'xbox') return { section: 'xbox', subTab: 'overview' };
-  if (hash === 'best' || hash === 'best-by-year') return { section: 'best', subTab: 'overview' };
+  let hash = (window.location.hash || '').replace(/^#\/?/, '').toLowerCase();
+  let year = null;
+  const yearMatch = hash.match(/^(\d{4})(?:\/(.*))?$/);
+  if (yearMatch) {
+    year = Number(yearMatch[1]);
+    hash = yearMatch[2] || '';
+  }
+  if (hash === 'xbox') return { year, section: 'xbox', subTab: 'overview' };
+  if (hash === 'best' || hash === 'best-by-year') return { year: null, section: 'best', subTab: 'overview' };
   if (hash.startsWith('movies/')) {
     const sub = hash.slice('movies/'.length);
-    if (VALID_MEDIA_TABS.has(sub)) return { section: 'media', subTab: sub };
+    if (VALID_MEDIA_TABS.has(sub)) return { year, section: 'media', subTab: sub };
   }
-  if (VALID_MEDIA_TABS.has(hash)) return { section: 'media', subTab: hash };
-  return { section: 'media', subTab: 'overview' };
+  if (VALID_MEDIA_TABS.has(hash)) return { year, section: 'media', subTab: hash };
+  return { year, section: 'media', subTab: 'overview' };
 }
 
-function buildHash(section, subTab) {
-  if (section === 'xbox') return '#xbox';
+function buildHash(section, subTab, year, defaultYear) {
   if (section === 'best') return '#best-by-year';
-  return subTab === 'overview' ? '#movies/overview' : `#movies/${subTab}`;
+  const yearPrefix = year && defaultYear && year !== defaultYear ? `${year}/` : '';
+  if (section === 'xbox') return `#${yearPrefix}xbox`;
+  return subTab === 'overview' ? `#${yearPrefix}movies/overview` : `#${yearPrefix}movies/${subTab}`;
 }
 
 function KpiCard({ icon: Icon, label, value, sub, accent = 'violet' }) {
@@ -90,32 +97,45 @@ function KpiCard({ icon: Icon, label, value, sub, accent = 'violet' }) {
 
 export default function App() {
   const initialRoute = parseRouteFromHash();
+  const [availableYears, setAvailableYears] = useState([2026]);
+  const [defaultYear, setDefaultYear] = useState(2026);
+  const [selectedYear, setSelectedYear] = useState(initialRoute.year || 2026);
+  const [manifestLoaded, setManifestLoaded] = useState(false);
   const [data, setData] = useState(null);
   const [xboxData, setXboxData] = useState(null);
   const [bestData, setBestData] = useState(null);
+  const [loadingYear, setLoadingYear] = useState(false);
   const [error, setError] = useState(null);
   const [section, setSection] = useState(initialRoute.section); // 'media' | 'xbox' | 'best'
   const [mediaTab, setMediaTab] = useState(initialRoute.subTab);
   const [selectedItem, setSelectedItem] = useState(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const yearCacheRef = useRef({});
 
+  // Load multi-year manifest + Best By Year archive once on startup
   useEffect(() => {
     const base = import.meta.env.BASE_URL || '/';
     const bust = typeof __BUILD_ID__ !== 'undefined' ? `?v=${__BUILD_ID__}` : '';
-    fetch(`${base}data/year_2026.json${bust}`, { cache: 'no-cache' })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((json) => setData(json))
-      .catch((err) => setError(err.message));
 
-    fetch(`${base}data/xbox_2026.json${bust}`, { cache: 'no-cache' })
+    fetch(`${base}data/years.json${bust}`, { cache: 'no-cache' })
       .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (json) setXboxData(json);
+      .then((manifest) => {
+        const years =
+          Array.isArray(manifest?.years) && manifest.years.length > 0
+            ? manifest.years.map(Number).filter(Boolean).sort((a, b) => b - a)
+            : [2026];
+        const defYr = Number(manifest?.defaultYear) || years[0];
+        setAvailableYears(years);
+        setDefaultYear(defYr);
+        const hashYear = parseRouteFromHash().year;
+        setSelectedYear(hashYear && years.includes(hashYear) ? hashYear : defYr);
       })
-      .catch(() => {});
+      .catch(() => {
+        setAvailableYears([2026]);
+        setDefaultYear(2026);
+        setSelectedYear(2026);
+      })
+      .finally(() => setManifestLoaded(true));
 
     fetch(`${base}data/best_by_year.json${bust}`, { cache: 'no-cache' })
       .then((res) => (res.ok ? res.json() : null))
@@ -125,15 +145,78 @@ export default function App() {
       .catch(() => {});
   }, []);
 
+  // Load Movies & TV + Xbox datasets for the selected year (with in-memory cache)
+  useEffect(() => {
+    if (!manifestLoaded) return;
+    let cancelled = false;
+    const base = import.meta.env.BASE_URL || '/';
+    const bust = typeof __BUILD_ID__ !== 'undefined' ? `?v=${__BUILD_ID__}` : '';
+
+    const cached = yearCacheRef.current[selectedYear];
+    if (cached) {
+      setData(cached.media);
+      setXboxData(cached.xbox);
+      setError(null);
+      setLoadingYear(false);
+      return;
+    }
+
+    setLoadingYear(true);
+    setError(null);
+
+    const mediaPromise = fetch(`${base}data/year_${selectedYear}.json${bust}`, { cache: 'no-cache' }).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    });
+    const xboxPromise = fetch(`${base}data/xbox_${selectedYear}.json${bust}`, { cache: 'no-cache' })
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null);
+
+    Promise.all([mediaPromise, xboxPromise])
+      .then(([mediaJson, xboxJson]) => {
+        if (cancelled) return;
+        yearCacheRef.current[selectedYear] = { media: mediaJson, xbox: xboxJson };
+        setData(mediaJson);
+        setXboxData(xboxJson);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingYear(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [manifestLoaded, selectedYear]);
+
   useEffect(() => {
     const onHashChange = () => {
       const next = parseRouteFromHash();
       setSection(next.section);
       if (next.section === 'media') setMediaTab(next.subTab);
+      if (next.year && availableYears.includes(next.year)) {
+        setSelectedYear(next.year);
+      } else if (!next.year && next.section !== 'best') {
+        setSelectedYear(defaultYear);
+      }
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  }, [availableYears, defaultYear]);
+
+  useEffect(() => {
+    if (section === 'best') {
+      const minY = bestData?.meta?.minYear || 2011;
+      const maxY = bestData?.meta?.maxYear || 2025;
+      document.title = `LOST Thanu · Best By Year (${minY}–${maxY})`;
+    } else if (section === 'xbox') {
+      document.title = `LOST Thanu · ${selectedYear} Xbox Year in Review`;
+    } else {
+      document.title = `LOST Thanu · ${selectedYear} Year in Review`;
+    }
+  }, [section, selectedYear, bestData]);
 
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 600);
@@ -141,10 +224,14 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navigate = (nextSection, nextSubTab = mediaTab) => {
+  const navigate = (nextSection, nextSubTab = mediaTab, nextYear = selectedYear) => {
     setSection(nextSection);
     if (nextSection === 'media') setMediaTab(nextSubTab);
-    const nextHash = buildHash(nextSection, nextSubTab);
+    if (nextYear !== selectedYear) {
+      setSelectedYear(nextYear);
+      setSelectedItem(null);
+    }
+    const nextHash = buildHash(nextSection, nextSubTab, nextYear, defaultYear);
     if (window.location.hash !== nextHash) {
       window.history.pushState(null, '', nextHash);
     }
@@ -156,10 +243,10 @@ export default function App() {
       <div className="min-h-screen flex items-center justify-center p-6">
         <div className="glass-card rounded-3xl p-8 max-w-md text-center space-y-3">
           <AlertCircle className="w-10 h-10 text-cinemaOrange-400 mx-auto" />
-          <h1 className="font-display font-bold text-xl text-white">Couldn&apos;t load 2026 data</h1>
+          <h1 className="font-display font-bold text-xl text-white">Couldn&apos;t load {selectedYear} data</h1>
           <p className="text-sm text-zinc-400">
             Make sure you ran <code className="text-cinemaViolet-300">npm run data</code> to generate{' '}
-            <code className="text-cinemaOrange-300">public/data/year_2026.json</code>. ({error})
+            <code className="text-cinemaOrange-300">public/data/year_{selectedYear}.json</code>. ({error})
           </p>
         </div>
       </div>
@@ -172,7 +259,7 @@ export default function App() {
         <div className="w-12 h-12 rounded-2xl bg-gradient-vo animate-pulse flex items-center justify-center shadow-glowViolet">
           <Play className="w-5 h-5 text-white fill-white" />
         </div>
-        <div className="text-sm text-zinc-400 font-medium">Loading your 2026 Year in Review...</div>
+        <div className="text-sm text-zinc-400 font-medium">Loading your {selectedYear} Year in Review...</div>
       </div>
     );
   }
@@ -180,7 +267,12 @@ export default function App() {
   const { meta, summary, highlights, traktInsights } = data;
   const topEpisode = highlights.topEpisodes[0];
   const topMovie = highlights.topMovies[0];
-  const avgDeltaStr = summary.avgDelta >= 0 ? `+${summary.avgDelta.toFixed(2)}` : summary.avgDelta.toFixed(2);
+  const avgDeltaStr =
+    summary.avgDelta != null
+      ? summary.avgDelta >= 0
+        ? `+${summary.avgDelta.toFixed(2)}`
+        : summary.avgDelta.toFixed(2)
+      : '—';
 
   const pageThemeClass =
     section === 'xbox'
@@ -263,7 +355,35 @@ export default function App() {
 
           {/* Primary Pillar Switcher */}
           <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
-            {/* 2026 Live Review Group: Movies & TV vs Xbox */}
+            {/* Multi-Year Switcher (auto-appears once 2027+ is added alongside frozen 2026) */}
+            {availableYears.length > 1 && section !== 'best' && (
+              <div
+                className="inline-flex items-center gap-0.5 p-1 rounded-full bg-white/[0.05] border border-white/10 shrink-0"
+                role="group"
+                aria-label="Select review year"
+              >
+                {availableYears.map((yr) => {
+                  const active = yr === selectedYear;
+                  return (
+                    <button
+                      key={yr}
+                      type="button"
+                      disabled={loadingYear && !active}
+                      onClick={() => navigate(section, mediaTab, yr)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold tabular-nums transition ${
+                        active
+                          ? 'bg-white text-obsidian-950 shadow'
+                          : 'text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      {yr}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Annual Live Review Group: Movies & TV vs Xbox */}
             <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white/[0.05] border border-white/10">
               <button
                 type="button"
@@ -280,7 +400,9 @@ export default function App() {
               >
                 <Film className="w-3.5 h-3.5" />
                 <span>Movies &amp; TV</span>
-                <span className="hidden sm:inline text-[10px] opacity-80">{meta.year}</span>
+                {availableYears.length === 1 && (
+                  <span className="hidden sm:inline text-[10px] opacity-80">{meta.year}</span>
+                )}
               </button>
 
               <button
@@ -294,7 +416,9 @@ export default function App() {
               >
                 <Gamepad2 className="w-3.5 h-3.5" />
                 <span>Xbox</span>
-                <span className="hidden sm:inline text-[10px] opacity-80">{meta.year}</span>
+                {availableYears.length === 1 && (
+                  <span className="hidden sm:inline text-[10px] opacity-80">{meta.year}</span>
+                )}
               </button>
             </div>
 
@@ -489,8 +613,8 @@ export default function App() {
                   <KpiCard
                     icon={Star}
                     label="Average Rating"
-                    value={`${summary.avgYourRating.toFixed(2)}`}
-                    sub={`IMDb avg ${summary.avgImdbRating.toFixed(2)} · All-time ${summary.allTimeAvg.toFixed(2)}`}
+                    value={summary.avgYourRating != null ? summary.avgYourRating.toFixed(2) : '—'}
+                    sub={`IMDb avg ${summary.avgImdbRating != null ? summary.avgImdbRating.toFixed(2) : '—'} · All-time ${summary.allTimeAvg != null ? summary.allTimeAvg.toFixed(2) : '—'}`}
                     accent="both"
                   />
                   <KpiCard

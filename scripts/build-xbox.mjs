@@ -542,8 +542,23 @@ async function main() {
           currentGamerscore >= totalGamerscore ||
           (effectiveTotalAchievements > 0 && currentAchievements >= effectiveTotalAchievements));
 
-      const completedInYear = isCompleted && yearAchs.length > 0;
+      // Verify the final achievement unlock actually happened in REVIEW_YEAR (not a later year)
+      const latestUnlockDate = parsedAchs
+        .filter((a) => a.unlocked && a.date)
+        .map((a) => a.date)
+        .sort()
+        .pop() || null;
+
+      const completedInYear =
+        isCompleted &&
+        yearAchs.length > 0 &&
+        (!latestUnlockDate || latestUnlockDate.startsWith(yearPrefix));
       const completionDate = completedInYear ? yearAchs[0]?.date || null : null;
+
+      const lastPlayedInYear =
+        lastTimePlayed && lastTimePlayed.startsWith(yearPrefix)
+          ? lastTimePlayed.slice(0, 10)
+          : yearAchs[0]?.date || (lastTimePlayed ? lastTimePlayed.slice(0, 10) : null);
 
       // Match optional IMDb game rating
       const imdbMatch = imdbGames.get(normalizeName(name)) || null;
@@ -556,7 +571,7 @@ async function main() {
         displayImage,
         devices,
         lastTimePlayed,
-        lastPlayedDate: lastTimePlayed ? lastTimePlayed.slice(0, 10) : null,
+        lastPlayedDate: lastPlayedInYear,
         currentGamerscore,
         totalGamerscore,
         currentAchievements,

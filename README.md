@@ -47,6 +47,12 @@ GitHub Actions (`.github/workflows/deploy.yml`) rebuilds and deploys the site au
 - **Best By Year:** Add a new year entry to `data/best_by_year.json` and push to `main`.
 - **Trakt & Xbox:** Automatically refreshed every Monday (or immediately via `Run workflow`).
 
+### Starting 2027 (Multi-Year Switcher)
+The site automatically displays a **`2027 | 2026`** year switcher in the header as soon as multiple `year_YYYY.json` datasets exist in `public/data/`. When ready in early January 2027:
+1. Download the final live `year_2026.json` and `xbox_2026.json` from your deployed site into `public/data/` so 2026 is frozen permanently.
+2. In `.github/workflows/deploy.yml`, change `REVIEW_YEAR: '2026'` to `REVIEW_YEAR: '2027'`.
+3. Commit and push — `build-data.mjs` will generate `year_2027.json` and automatically update `public/data/years.json` to `{"years": [2027, 2026], "defaultYear": 2027}`.
+
 ---
 
 ## GitHub Actions Secrets

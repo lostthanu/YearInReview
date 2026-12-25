@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { formatDate, formatDelta, formatRuntime, formatShortDate, posterGradient } from '../utils/format.js';
 
-function ShowDetailModal({ show, onClose }) {
+function ShowDetailModal({ show, year, onClose }) {
   useEffect(() => {
     if (!show) return;
     const onKey = (e) => {
@@ -103,7 +103,7 @@ function ShowDetailModal({ show, onClose }) {
               )}
             </div>
             <div className="rounded-2xl p-3 bg-white/[0.04] border border-cinemaOrange-500/35">
-              <div className="text-[11px] text-zinc-400">2026 Ep Avg</div>
+              <div className="text-[11px] text-zinc-400">{year} Ep Avg</div>
               <div className="text-2xl font-extrabold text-orange-300 mt-0.5 tabular-nums">
                 {show.avgEpisodeRating != null ? show.avgEpisodeRating.toFixed(2) : '—'}
               </div>
@@ -112,14 +112,14 @@ function ShowDetailModal({ show, onClose }) {
               </div>
             </div>
             <div className="rounded-2xl p-3 bg-white/[0.04] border border-white/10">
-              <div className="text-[11px] text-zinc-400">2026 Watched</div>
+              <div className="text-[11px] text-zinc-400">{year} Watched</div>
               <div className="text-2xl font-extrabold text-white mt-0.5 tabular-nums">
                 {show.episodeCount}
               </div>
               <div className="text-[11px] text-zinc-400 mt-0.5">episodes</div>
             </div>
             <div className="rounded-2xl p-3 bg-white/[0.04] border border-white/10">
-              <div className="text-[11px] text-zinc-400">2026 Time</div>
+              <div className="text-[11px] text-zinc-400">{year} Time</div>
               <div className="text-2xl font-extrabold text-white mt-0.5 tabular-nums">
                 {formatRuntime(show.minutes)}
               </div>
@@ -140,12 +140,12 @@ function ShowDetailModal({ show, onClose }) {
             </div>
           )}
 
-          {/* 2026 Episodes list */}
+          {/* Episodes watched this year */}
           {show.episodes?.length > 0 && (
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="uppercase tracking-wider font-semibold text-zinc-400">
-                  2026 Episodes ({show.episodes.length})
+                  {year} Episodes ({show.episodes.length})
                 </span>
                 {show.firstWatchedDate && (
                   <span className="text-zinc-500">
@@ -423,7 +423,7 @@ export default function TvShowsView({ year, shows = [] }) {
             >
               <option value="overall_desc">Overall Rating (High → Low)</option>
               <option value="overall_asc">Overall Rating (Low → High)</option>
-              <option value="ep_avg_desc">2026 Episode Avg</option>
+              <option value="ep_avg_desc">{year} Episode Avg</option>
               <option value="episodes_desc">Most Episodes Watched</option>
               <option value="hours_desc">Most Hours Watched</option>
               <option value="imdb_desc">Highest IMDb Score</option>
@@ -520,7 +520,7 @@ export default function TvShowsView({ year, shows = [] }) {
                 </div>
                 <div className="mt-2.5 pt-2 border-t border-white/[0.08] flex items-center justify-between text-[11px] tabular-nums">
                   <span className="text-zinc-400">
-                    2026 Avg:{' '}
+                    {year} Avg:{' '}
                     <strong className="text-zinc-200">
                       {show.avgEpisodeRating != null ? show.avgEpisodeRating.toFixed(2) : '—'}
                     </strong>
@@ -553,7 +553,7 @@ export default function TvShowsView({ year, shows = [] }) {
                   <th className="py-3 px-3">TV Show</th>
                   <th className="py-3 px-3">Overall</th>
                   <th className="py-3 px-3">IMDb</th>
-                  <th className="py-3 px-3">2026 Ep Avg</th>
+                  <th className="py-3 px-3">{year} Ep Avg</th>
                   <th className="py-3 px-3">Episodes</th>
                   <th className="py-3 px-4 hidden md:table-cell">Time</th>
                 </tr>
@@ -651,7 +651,7 @@ export default function TvShowsView({ year, shows = [] }) {
         </div>
       )}
 
-      <ShowDetailModal show={selectedShow} onClose={() => setSelectedShow(null)} />
+      <ShowDetailModal show={selectedShow} year={year} onClose={() => setSelectedShow(null)} />
     </div>
   );
 }

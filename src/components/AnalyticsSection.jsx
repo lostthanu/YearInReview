@@ -37,12 +37,12 @@ const TOOLTIP_STYLE = {
   color: '#f4f4f8',
 };
 
-function CustomMonthlyTooltip({ active, payload, label }) {
+function CustomMonthlyTooltip({ active, payload, label, year }) {
   if (!active || !payload?.length) return null;
   const row = payload[0]?.payload;
   return (
     <div style={TOOLTIP_STYLE}>
-      <div className="font-display font-bold text-white mb-1">{label} 2026</div>
+      <div className="font-display font-bold text-white mb-1">{label} {year}</div>
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-4">
           <span className="text-violet-300">TV Episodes</span>
@@ -69,17 +69,18 @@ function CustomMonthlyTooltip({ active, payload, label }) {
   );
 }
 
-function CustomDistTooltip({ active, payload, label }) {
+function CustomDistTooltip({ active, payload, label, year }) {
   if (!active || !payload?.length) return null;
   const row = payload[0]?.payload;
+  const pctYear = row.pctYear ?? row.pct2026;
   return (
     <div style={TOOLTIP_STYLE}>
       <div className="font-display font-bold text-white mb-1">Score: {label}/10</div>
       <div className="space-y-1">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-violet-300">2026 Count</span>
+          <span className="text-violet-300">{year} Count</span>
           <span className="font-bold tabular-nums">
-            {row.count} ({row.pct2026}%)
+            {row.count} ({pctYear}%)
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
@@ -129,7 +130,12 @@ function CustomScatterTooltip({ active, payload }) {
 
 export default function AnalyticsSection({ data, onSelectItem }) {
   const [genreMode, setGenreMode] = useState('count'); // 'count' | 'avgRating'
-  const { summary, monthly, ratingDistribution, genres, dayOfWeek, heatmap, releaseYears, items } = data;
+  const { meta, summary, monthly, ratingDistribution, genres, dayOfWeek, heatmap, releaseYears, items } = data;
+  const year = meta?.year || 2026;
+  const distChartData = ratingDistribution.map((r) => ({
+    ...r,
+    pctYear: r.pctYear ?? r.pct2026 ?? 0,
+  }));
 
   const scatterMovies = items.filter((i) => (i.type === 'movie' || i.type === 'tv_movie') && i.yourRating && i.imdbRating != null);
   const scatterEpisodes = items.filter((i) => (i.type === 'episode' || i.type === 'show' || i.type === 'miniseries') && i.yourRating && i.imdbRating != null);
@@ -197,7 +203,7 @@ export default function AnalyticsSection({ data, onSelectItem }) {
                   tickLine={false}
                   hide
                 />
-                <Tooltip content={<CustomMonthlyTooltip />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+                <Tooltip content={<CustomMonthlyTooltip year={year} />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
                 <Bar yAxisId="left" dataKey="episodes" stackId="a" fill="url(#barViolet)" radius={[0, 0, 4, 4]} />
                 <Bar yAxisId="left" dataKey="movies" stackId="a" fill="url(#barOrange)" radius={[0, 0, 0, 0]} />
                 <Bar yAxisId="left" dataKey="series" stackId="a" fill="#fbbf24" radius={[6, 6, 0, 0]} />
@@ -224,20 +230,20 @@ export default function AnalyticsSection({ data, onSelectItem }) {
                 Rating Distribution
               </h3>
               <p className="text-xs text-zinc-400 mt-0.5">
-                2026 share (%) vs your all-time baseline ({summary.allTimeCount.toLocaleString()} titles)
+                {year} share (%) vs your all-time baseline ({summary.allTimeCount.toLocaleString()} titles)
               </p>
             </div>
           </div>
 
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={ratingDistribution} margin={{ top: 10, right: 4, left: -18, bottom: 0 }}>
+              <ComposedChart data={distChartData} margin={{ top: 10, right: 4, left: -18, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
                 <XAxis dataKey="score" tick={{ fill: '#a1a1aa', fontSize: 12 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fill: '#a1a1aa', fontSize: 11 }} axisLine={false} tickLine={false} unit="%" />
-                <Tooltip content={<CustomDistTooltip />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
-                <Bar dataKey="pct2026" radius={[6, 6, 0, 0]}>
-                  {ratingDistribution.map((entry) => (
+                <Tooltip content={<CustomDistTooltip year={year} />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+                <Bar dataKey="pctYear" radius={[6, 6, 0, 0]}>
+                  {distChartData.map((entry) => (
                     <Cell
                       key={entry.score}
                       fill={entry.score >= 9 ? '#f97316' : entry.score >= 7 ? '#8b5cf6' : '#6366f1'}

@@ -1168,17 +1168,19 @@ async function main() {
 
   const peakMonth = monthly.reduce((best, m) => (m.total > best.total ? m : best), monthly[0]);
 
-  // Rating distribution (2026 vs all-time percentage)
+  // Rating distribution (target year vs all-time percentage)
   const ratingDistribution = Array.from({ length: 10 }, (_, idx) => {
     const score = idx + 1;
     const matching = ratedItems.filter((i) => i.yourRating === score);
+    const pctYear = round((matching.length / Math.max(1, ratedItems.length)) * 100, 1);
     return {
       score,
       count: matching.length,
       movies: matching.filter((i) => i.type === 'movie' || i.type === 'tv_movie').length,
       episodes: matching.filter((i) => i.type === 'episode').length,
       series: matching.filter((i) => i.type === 'show' || i.type === 'miniseries').length,
-      pct2026: round((matching.length / Math.max(1, ratedItems.length)) * 100, 1),
+      pctYear,
+      pct2026: pctYear,
       allTimePct: allTimeDist[idx].pct,
     };
   });
@@ -1265,7 +1267,7 @@ async function main() {
   const eraBuckets = [
     { label: `${REVIEW_YEAR}`, test: (y) => y === REVIEW_YEAR },
     { label: `${REVIEW_YEAR - 1}`, test: (y) => y === REVIEW_YEAR - 1 },
-    { label: '2020–2024', test: (y) => y >= 2020 && y <= REVIEW_YEAR - 2 },
+    { label: `2020–${REVIEW_YEAR - 2}`, test: (y) => y >= 2020 && y <= REVIEW_YEAR - 2 },
     { label: '2010s', test: (y) => y >= 2010 && y <= 2019 },
     { label: '2000s & Older', test: (y) => y > 0 && y < 2010 },
   ];
@@ -1584,7 +1586,23 @@ async function main() {
   fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
   fs.writeFileSync(OUTPUT_PATH, JSON.stringify(output, null, 2));
 
-  console.log(`\n✅ Wrote ${OUTPUT_PATH}`);
+  // Keep public/data/years.json in sync with all available year_*.json datasets (newest first)
+  const dataDir = path.dirname(OUTPUT_PATH);
+  const availableYears = fs
+    .readdirSync(dataDir)
+    .map((f) => {
+      const m = f.match(/^year_(\d{4})\.json$/);
+      return m ? Number(m[1]) : null;
+    })
+    .filter((y) => y != null)
+    .sort((a, b) => b - a);
+  const yearsManifest = {
+    years: availableYears.length ? availableYears : [REVIEW_YEAR],
+    defaultYear: availableYears[0] || REVIEW_YEAR,
+  };
+  fs.writeFileSync(path.join(dataDir, 'years.json'), JSON.stringify(yearsManifest, null, 2) + '\n');
+
+  console.log(`\n✅ Wrote ${OUTPUT_PATH} (available years: ${yearsManifest.years.join(', ')})`);
   console.log(`   Items: ${output.summary.totalItems} (${movies.length} movies, ${episodes.length} episodes, ${series.length} series)`);
   console.log(`   Avg Rating: ${avgYourRating} (IMDb avg: ${avgImdbRating}, all-time avg: ${allTimeAvg})`);
   console.log(`   Hours: ${output.summary.totalHours}h | Active Days: ${activeDates.size} | Longest Streak: ${streak.longest}d`);
