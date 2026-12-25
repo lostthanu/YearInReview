@@ -181,6 +181,41 @@ async function tmdbFetch(endpoint, attempt = 1) {
   return res.json();
 }
 
+const MOST_WANTED_ALIASES = {
+  'resident evil vii': 'Resident Evil 7: Biohazard',
+  'halo': 'Halo 5: Guardians',
+  'halo 5': 'Halo 5: Guardians',
+  'edf 2025': 'Earth Defense Force 2025',
+  'stalker 2': 'S.T.A.L.K.E.R. 2: Heart of Chornobyl',
+  'saints row 4': 'Saints Row IV',
+  'the division': "Tom Clancy's The Division",
+  'fable': 'Fable (2026 video game)',
+  'gears of war e day': 'Gears of War: E-Day',
+  'tomb raider legacy of atlantis': 'Tomb Raider: Legacy of Atlantis',
+};
+
+function extractReleaseDateFromWiki(extract = '') {
+  if (!extract) return null;
+  if (/\bcancell?ed\b/i.test(extract)) return 'Cancelled';
+  const fullDate = extract.match(
+    /(?:released|scheduled|set to release|launching|coming)\s+(?:worldwide\s+)?(?:on\s+)?((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4})/i
+  );
+  if (fullDate) return fullDate[1];
+  const monthYear = extract.match(
+    /(?:released|scheduled|set to release|launching|coming)\s+(?:in\s+)?((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4})/i
+  );
+  if (monthYear) return monthYear[1];
+  const yearOnly = extract.match(
+    /(?:is an?\s+(?:upcoming\s+)?)(\d{4})\s+(?:action|adventure|role-playing|first-person|third-person|survival|horror|racing|platform|shooter|stealth|fighting|strategy|video game)/i
+  );
+  if (yearOnly) return yearOnly[1];
+  const releasedIn = extract.match(/released\s+(?:worldwide\s+)?in\s+(\d{4})/i);
+  if (releasedIn) return releasedIn[1];
+  const scheduledFor = extract.match(/(?:scheduled|planned|expected|slated)\s+(?:to release\s+)?(?:for|in)\s+(\d{4})/i);
+  if (scheduledFor) return scheduledFor[1];
+  return null;
+}
+
 async function resolveTmdbPoster(query, mediaType, searchYear, imdbId) {
   if (!TMDB_API_KEY) return null;
   try {
@@ -194,12 +229,21 @@ async function resolveTmdbPoster(query, mediaType, searchYear, imdbId) {
         return `https://image.tmdb.org/t/p/w500${hit.poster_path}`;
       }
     }
-    const kind = mediaType === 'movie' ? 'movie' : 'tv';
-    const yrParam = searchYear ? (kind === 'movie' ? `&year=${searchYear}` : `&first_air_date_year=${searchYear}`) : '';
-    let res = await tmdbFetch(`/search/${kind}?query=${encodeURIComponent(query)}${yrParam}`);
+    const primaryKind = mediaType === 'movie' ? 'movie' : 'tv';
+    const fallbackKind = primaryKind === 'movie' ? 'tv' : 'movie';
+    const yrParam = searchYear
+      ? primaryKind === 'movie'
+        ? `&year=${searchYear}`
+        : `&first_air_date_year=${searchYear}`
+      : '';
+    let res = await tmdbFetch(`/search/${primaryKind}?query=${encodeURIComponent(query)}${yrParam}`);
     let hit = res.results?.find((r) => r.poster_path) || null;
     if (!hit && yrParam) {
-      res = await tmdbFetch(`/search/${kind}?query=${encodeURIComponent(query)}`);
+      res = await tmdbFetch(`/search/${primaryKind}?query=${encodeURIComponent(query)}`);
+      hit = res.results?.find((r) => r.poster_path) || null;
+    }
+    if (!hit) {
+      res = await tmdbFetch(`/search/${fallbackKind}?query=${encodeURIComponent(query)}`);
       hit = res.results?.find((r) => r.poster_path) || null;
     }
     return hit?.poster_path ? `https://image.tmdb.org/t/p/w500${hit.poster_path}` : null;
@@ -209,7 +253,7 @@ async function resolveTmdbPoster(query, mediaType, searchYear, imdbId) {
   }
 }
 
-async function resolveSteamCover(query) {
+async function resolveSteamGameInfo(query, needReleaseDate = false) {
   try {
     const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(query)}&l=english&cc=US`;
     const res = await fetch(url, { headers: { Accept: 'application/json' } });
@@ -225,20 +269,45 @@ async function resolveSteamCover(query) {
       items[0];
     if (!hit?.id) return null;
 
-    // Prefer high-res vertical Steam library box art (600x900)
+    let posterUrl = null;
     const portraitUrl = `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${hit.id}/library_600x900.jpg`;
     const head = await fetch(portraitUrl, { method: 'HEAD' }).catch(() => null);
-    if (head && head.ok) return portraitUrl;
+    if (head && head.ok) {
+      posterUrl = portraitUrl;
+    } else {
+      posterUrl = hit.tiny_image
+        ? hit.tiny_image.replace(/capsule_231x87\.jpg/i, 'header.jpg')
+        : `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${hit.id}/header.jpg`;
+    }
 
-    return hit.tiny_image
-      ? hit.tiny_image.replace(/capsule_231x87\.jpg/i, 'header.jpg')
-      : `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${hit.id}/header.jpg`;
+    let releaseDate = null;
+    if (needReleaseDate) {
+      try {
+        const detRes = await fetch(
+          `https://store.steampowered.com/api/appdetails?appids=${hit.id}&filters=release_date&l=english`,
+          { headers: { Accept: 'application/json' } }
+        );
+        if (detRes.ok) {
+          const detJson = await detRes.json();
+          const rd = detJson?.[String(hit.id)]?.data?.release_date;
+          if (rd?.date && rd.date.trim()) {
+            releaseDate = rd.date.trim();
+          } else if (rd?.coming_soon) {
+            releaseDate = 'Coming Soon';
+          }
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    return { posterUrl, releaseDate };
   } catch {
     return null;
   }
 }
 
-async function resolveWikipediaCover(query) {
+async function resolveWikipediaGameInfo(query, needReleaseDate = false) {
   try {
     const searchUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(
       `${query} video game`
@@ -249,16 +318,25 @@ async function resolveWikipediaCover(query) {
     const titles = Array.isArray(sData?.[1]) ? sData[1] : [];
     const candidates = [query, ...titles];
 
+    let posterUrl = null;
+    let releaseDate = null;
+
     for (const t of candidates.slice(0, 3)) {
       const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t.replace(/ /g, '_'))}`;
       const r = await fetch(sumUrl, { headers: { 'User-Agent': 'YearInReviewBot/1.0' } });
       if (!r.ok) continue;
       const d = await r.json();
-      if (d?.thumbnail?.source && !d.thumbnail.source.includes('.svg')) {
-        return d.thumbnail.source;
+      if (!posterUrl && d?.thumbnail?.source && !d.thumbnail.source.includes('.svg')) {
+        posterUrl = d.thumbnail.source;
       }
+      if (needReleaseDate && !releaseDate && d?.extract) {
+        releaseDate = extractReleaseDateFromWiki(d.extract);
+      }
+      if (posterUrl && (!needReleaseDate || releaseDate)) break;
     }
-    return null;
+
+    if (!posterUrl && !releaseDate) return null;
+    return { posterUrl, releaseDate };
   } catch {
     return null;
   }
@@ -285,7 +363,7 @@ async function main() {
   const xboxIndex = loadXboxTitleIndex();
   const cache = loadCache();
 
-  // Deduplicate unique artwork lookups across all 15 years
+  // Deduplicate unique artwork lookups across all 15 years (ranked categories + Most Wanted!)
   const uniqueTasks = new Map();
   for (const yr of raw.years) {
     for (const cat of yr.categories) {
@@ -299,20 +377,38 @@ async function main() {
             displayTitle: item.title,
             mediaType: cat.mediaType,
             searchYear: item.searchYear || null,
+            needReleaseDate: false,
           });
         }
+      }
+    }
+    for (const rawTitle of yr.mostWanted || []) {
+      const title = typeof rawTitle === 'string' ? rawTitle : rawTitle.title;
+      const aliased = MOST_WANTED_ALIASES[norm(title)] || title;
+      const key = `game:${norm(aliased)}:`;
+      const existing = uniqueTasks.get(key);
+      if (existing) {
+        existing.needReleaseDate = true;
+      } else {
+        uniqueTasks.set(key, {
+          key,
+          query: aliased,
+          displayTitle: title,
+          mediaType: 'game',
+          searchYear: null,
+          needReleaseDate: true,
+        });
       }
     }
   }
 
   const tasks = [...uniqueTasks.values()];
-  console.log(`[BestByYear] Resolving cover art for ${tasks.length} unique titles across ${raw.years.length} years...`);
+  console.log(`[BestByYear] Resolving cover art for ${tasks.length} unique titles (incl. Most Wanted) across ${raw.years.length} years...`);
 
   let resolvedCount = 0;
   let newFetches = 0;
 
   await mapWithConcurrency(tasks, 4, async (task) => {
-    // Check IMDb index first for exact rating & IMDb ID
     const qNorm = norm(task.query);
     const dNorm = norm(task.displayTitle);
     const imdbBucket = task.mediaType === 'anime' ? 'anime' : task.mediaType;
@@ -323,34 +419,56 @@ async function main() {
       (task.mediaType === 'anime' ? imdbIndex.get(`tv:${qNorm}`) || imdbIndex.get(`tv:${dNorm}`) : null) ||
       null;
 
-    // Check cache
+    // Check cache — re-enrich only if we need releaseDate and don't have it cached yet
     const cached = cache[task.key];
-    if (cached && cached.posterUrl) {
+    if (cached && cached.posterUrl && (!task.needReleaseDate || 'releaseDate' in cached)) {
       resolvedCount++;
       return;
     }
 
-    let posterUrl = null;
-    let artSource = null;
+    let posterUrl = cached?.posterUrl || null;
+    let artSource = cached?.artSource || null;
+    let releaseDate = cached?.releaseDate ?? null;
 
     if (task.mediaType === 'game') {
-      // 1. Try Xbox Live title index (instant, no network!)
-      const xblHit = xboxIndex.get(qNorm) || xboxIndex.get(dNorm) || null;
-      if (xblHit) {
-        posterUrl = xblHit;
-        artSource = 'xbox';
-      } else {
-        newFetches++;
-        // 2. Steam public box art
-        posterUrl = await resolveSteamCover(task.query);
-        if (posterUrl) {
-          artSource = 'steam';
-        } else {
-          // 3. Wikipedia cover art fallback
-          posterUrl = await resolveWikipediaCover(task.query);
-          if (posterUrl) artSource = 'wikipedia';
+      // 1. Try Xbox Live title index for instant box art
+      if (!posterUrl) {
+        const xblHit = xboxIndex.get(qNorm) || xboxIndex.get(dNorm) || null;
+        if (xblHit) {
+          posterUrl = xblHit;
+          artSource = 'xbox';
         }
-        await sleep(120);
+      }
+
+      // 2. Steam public box art + release_date
+      if (!posterUrl || (task.needReleaseDate && !releaseDate)) {
+        newFetches++;
+        const steam = await resolveSteamGameInfo(task.query, task.needReleaseDate);
+        if (steam) {
+          if (!posterUrl && steam.posterUrl) {
+            posterUrl = steam.posterUrl;
+            artSource = 'steam';
+          }
+          if (task.needReleaseDate && !releaseDate && steam.releaseDate) {
+            releaseDate = steam.releaseDate;
+          }
+        }
+        await sleep(100);
+      }
+
+      // 3. Wikipedia fallback for art and/or release date (great for exclusives & cancelled games!)
+      if (!posterUrl || (task.needReleaseDate && !releaseDate)) {
+        const wiki = await resolveWikipediaGameInfo(task.query, task.needReleaseDate);
+        if (wiki) {
+          if (!posterUrl && wiki.posterUrl) {
+            posterUrl = wiki.posterUrl;
+            artSource = 'wikipedia';
+          }
+          if (task.needReleaseDate && !releaseDate && wiki.releaseDate) {
+            releaseDate = wiki.releaseDate;
+          }
+        }
+        await sleep(100);
       }
     } else if (TMDB_API_KEY) {
       newFetches++;
@@ -359,9 +477,9 @@ async function main() {
       await sleep(80);
     }
 
-    if (posterUrl) {
-      cache[task.key] = { posterUrl, artSource };
-      resolvedCount++;
+    if (posterUrl || releaseDate) {
+      cache[task.key] = { posterUrl, artSource, ...(task.needReleaseDate ? { releaseDate } : {}) };
+      if (posterUrl) resolvedCount++;
     }
   });
 
@@ -425,6 +543,21 @@ async function main() {
           };
         }),
       })),
+      mostWantedItems: (yr.mostWanted || []).map((rawTitle) => {
+        const title = typeof rawTitle === 'string' ? rawTitle : rawTitle.title;
+        const aliased = MOST_WANTED_ALIASES[norm(title)] || title;
+        const key = `game:${norm(aliased)}:`;
+        const art = cache[key] || {};
+        const imdbHit = imdbIndex.get(`game:${norm(aliased)}`) || imdbIndex.get(`game:${norm(title)}`) || null;
+        return {
+          title,
+          posterUrl: art.posterUrl || null,
+          artSource: art.artSource || null,
+          releaseDate: art.releaseDate || null,
+          yourRating: imdbHit?.yourRating || null,
+          imdbUrl: imdbHit?.imdbUrl || null,
+        };
+      }),
     }))
     .sort((a, b) => b.year - a.year);
 

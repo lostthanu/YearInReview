@@ -231,33 +231,25 @@ function CategoryPodiumBlock({ category }) {
         ))}
       </div>
 
-      {/* Runners-Up (#4–#10) */}
+      {/* Runners-Up (#4–#10) — Prominent Vertical Cover-Art Cards */}
       {runnersUp.length > 0 && (
-        <div className="pt-4 border-t border-white/[0.08] space-y-3">
-          <div className="text-xs uppercase tracking-wider font-semibold text-zinc-400">
-            Also Ranked (#4 – #{runnersUp[runnersUp.length - 1].rank})
+        <div className="pt-5 border-t border-white/[0.08] space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs uppercase tracking-wider font-bold text-zinc-300 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-amber-300/80" />
+              Also Ranked (#4 – #{runnersUp[runnersUp.length - 1].rank})
+            </span>
+            <span className="text-[11px] text-zinc-500 tabular-nums">
+              {runnersUp.length} title{runnersUp.length === 1 ? '' : 's'}
+            </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-            {runnersUp.map((item) => (
-              <div
-                key={`${item.rank}-${item.title}`}
-                className="flex items-center gap-2.5 p-2 rounded-xl bg-white/[0.03] border border-white/[0.07] hover:border-amber-400/30 transition"
-              >
-                <div
-                  className="w-10 h-14 rounded-lg overflow-hidden shrink-0 border border-white/10"
-                  style={{ background: posterGradient(item.title) }}
-                >
-                  {item.posterUrl && (
-                    <img src={item.posterUrl} alt={item.title} loading="lazy" className="w-full h-full object-cover" />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[10px] font-bold text-zinc-400 tabular-nums">#{item.rank}</div>
-                  <div className="text-xs font-semibold text-zinc-100 line-clamp-2 leading-tight">
-                    {item.title}
-                  </div>
-                </div>
-              </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4">
+            {runnersUp.map((item, idx) => (
+              <MedalCoverCard
+                key={`${item.rank}-${item.title}-${idx}`}
+                item={item}
+                mediaType={category.mediaType}
+              />
             ))}
           </div>
         </div>
@@ -442,22 +434,84 @@ export default function BestByYearView({ bestData }) {
                 </div>
               )}
 
-              {/* Most Wanted Next Year */}
-              {activeYearData.mostWanted?.length > 0 && (
-                <section className="glass-card rounded-2xl p-5 border border-white/10">
-                  <div className="text-xs uppercase tracking-wider font-bold text-amber-300 flex items-center gap-1.5 mb-3">
-                    <Flame className="w-4 h-4" />
-                    Most Wanted for {activeYearData.year + 1}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {activeYearData.mostWanted.map((title) => (
-                      <span
-                        key={title}
-                        className="px-3 py-1.5 rounded-full text-xs font-medium bg-white/[0.05] border border-white/10 text-zinc-200"
-                      >
-                        {title}
+              {/* Most Wanted Next Year — Cover Art Cards with Release Date */}
+              {(activeYearData.mostWantedItems?.length > 0 || activeYearData.mostWanted?.length > 0) && (
+                <section className="glass-card rounded-3xl p-5 sm:p-7 border border-amber-400/20 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-display font-bold text-xl sm:text-2xl text-white flex items-center gap-2.5">
+                      <span className="p-2 rounded-xl border border-amber-400/35 bg-amber-400/10 text-amber-300">
+                        <Flame className="w-5 h-5" />
                       </span>
-                    ))}
+                      Most Wanted for {activeYearData.year + 1}
+                    </h3>
+                    <span className="text-xs text-zinc-400 tabular-nums">
+                      {(activeYearData.mostWantedItems || activeYearData.mostWanted).length} hyped games
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4">
+                    {(
+                      activeYearData.mostWantedItems ||
+                      activeYearData.mostWanted.map((t) => ({ title: t }))
+                    ).map((mw) => {
+                      const isCancelled = mw.releaseDate && /cancelled/i.test(mw.releaseDate);
+                      return (
+                        <div
+                          key={mw.title}
+                          className="group glass-card glass-card-hover rounded-2xl overflow-hidden flex flex-col border border-white/10"
+                        >
+                          <div
+                            className="relative aspect-[3/4] w-full overflow-hidden"
+                            style={{ background: posterGradient(mw.title) }}
+                          >
+                            {mw.posterUrl ? (
+                              <img
+                                src={mw.posterUrl}
+                                alt={mw.title}
+                                loading="lazy"
+                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                              />
+                            ) : (
+                              <div className="w-full h-full p-3.5 flex flex-col justify-end bg-[radial-gradient(circle_at_25%_20%,rgba(255,255,255,0.2),transparent_55%)]">
+                                <div className="font-display font-bold text-sm text-white leading-tight drop-shadow">
+                                  {mw.title}
+                                </div>
+                              </div>
+                            )}
+
+                            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
+
+                            {mw.yourRating && (
+                              <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-black/75 border border-amber-400/40 text-[10px] font-bold text-amber-300 backdrop-blur-sm">
+                                <Star className="w-2.5 h-2.5 fill-amber-300" />
+                                {mw.yourRating}
+                              </span>
+                            )}
+
+                            {mw.releaseDate && (
+                              <div className="absolute bottom-2 left-2 right-2 flex">
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold backdrop-blur-sm border truncate ${
+                                    isCancelled
+                                      ? 'bg-red-950/85 border-red-500/50 text-red-200'
+                                      : 'bg-black/75 border-amber-400/35 text-amber-200'
+                                  }`}
+                                >
+                                  <Calendar className="w-2.5 h-2.5 shrink-0" />
+                                  <span className="truncate">{mw.releaseDate}</span>
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="p-3 bg-[#141120] flex-1 flex flex-col justify-between">
+                            <div className="font-display font-semibold text-xs sm:text-sm text-zinc-100 group-hover:text-amber-200 transition line-clamp-2 leading-snug">
+                              {mw.title}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </section>
               )}

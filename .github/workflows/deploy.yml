@@ -41,8 +41,9 @@ jobs:
             data/tmdb_cache.json
             data/xbl_cache.json
             data/best_by_year_cache.json
-          key: media-xbox-best-cache-v1-${{ hashFiles('data/imdb_ratings.csv', 'data/best_by_year.json') }}
+          key: media-xbox-best-cache-v2-${{ hashFiles('data/imdb_ratings.csv', 'data/best_by_year.json') }}
           restore-keys: |
+            media-xbox-best-cache-v2-
             media-xbox-best-cache-v1-
             media-xbox-cache-v1-
             tmdb-cache-v2-
